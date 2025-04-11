@@ -2,10 +2,15 @@ package PaooGame;
 
 import PaooGame.GameWindow.GameWindow;
 import PaooGame.Graphics.Assets;
+import PaooGame.Input.KeyManager;
+import PaooGame.Input.MouseManager;
+import PaooGame.States.*;
 import PaooGame.Tiles.Tile;
 
+import javax.swing.*;
 import java.awt.*;
 import java.awt.image.BufferStrategy;
+
 
 /*! \class Game
     \brief Clasa principala a intregului proiect. Implementeaza Game - Loop (Update -> Draw)
@@ -60,6 +65,14 @@ public class Game implements Runnable
 
     private Graphics        g;          /*!< Referinta catre un context grafic.*/
 
+    private State playState;            /*!< Referinta catre joc.*/
+    private State menuState;            /*!< Referinta catre menu.*/
+    private State settingsState;        /*!< Referinta catre setari.*/
+    private State aboutState;           /*!< Referinta catre about.*/
+    private KeyManager keyManager;      /*!< Referinta catre obiectul care gestioneaza intrarile din partea utilizatorului.*/
+    private MouseManager mouseManager;  /*!< Referinta catre obiectul care gestioneaza intrarile din partea utilizatorului cu mouse ul.*/
+    private RefLinks refLink;            /*!< Referinta catre un obiect a carui sarcina este doar de a retine diverse referinte pentru a fi usor accesibile.*/
+
 
     private Tile tile; /*!< variabila membra temporara. Este folosita in aceasta etapa doar pentru a desena ceva pe ecran.*/
 
@@ -81,6 +94,9 @@ public class Game implements Runnable
         wnd = new GameWindow(title, width, height);
             /// Resetarea flagului runState ce indica starea firului de executie (started/stoped)
         runState = false;
+
+            keyManager = new KeyManager();
+            mouseManager = new MouseManager();
     }
 
     /*! \fn private void init()
@@ -92,11 +108,25 @@ public class Game implements Runnable
      */
     private void InitGame()
     {
-        wnd = new GameWindow("Schelet Proiect PAOO", 800, 600);
+        wnd = new GameWindow("The Forgotten Orbit", 800, 600);
             /// Este construita fereastra grafica.
         wnd.BuildGameWindow();
-            /// Se incarca toate elementele grafice (dale)
+        ///Sa ataseaza ferestrei managerul de tastatura pentru a primi evenimentele furnizate de fereastra.
+        wnd.GetWndFrame().addKeyListener(keyManager);
+
+        wnd.GetWndFrame().addMouseListener(mouseManager);
+        wnd.GetWndFrame().addMouseMotionListener(mouseManager);
+        ///Se incarca toate elementele grafice (dale)
         Assets.Init();
+        ///Se construieste obiectul de tip shortcut ce va retine o serie de referinte catre elementele importante din program.
+        refLink = new RefLinks(this);
+        ///Definirea starilor programului
+        playState       = new PlayState(refLink);
+        menuState       = new MenuState(refLink);
+        settingsState   = new SettingsState(refLink);
+        aboutState      = new AboutState(refLink);
+            ///Seteaza starea implicita cu care va fi lansat programul in executie
+        State.SetState(menuState);
     }
 
     /*! \fn public void run()
@@ -197,6 +227,20 @@ public class Game implements Runnable
      */
     private void Update()
     {
+            /// Determina starea tastelor
+        keyManager.Update();
+            /// Trebuie obtinuta starea curenta pentru care urmeaza a se actualiza starea, trebuie sa fie diferita de null!
+        if (State.GetState() != null)
+        {
+                /// Actualizez starea curenta a jocului daca exista
+            State.GetState().Update();
+
+            State next = State.GetState().getNextState();
+            if (next != null) {
+                State.GetState().clearNextState(); // previne schimbari repetate
+                State.SetState(next);
+            }
+        }
 
     }
 
@@ -230,24 +274,59 @@ public class Game implements Runnable
             /// Se sterge ce era
         g.clearRect(0, 0, wnd.GetWndWidth(), wnd.GetWndHeight());
 
-            /// operatie de desenare
-            // ...............
-            Tile.grassTile.Draw(g, 0 * Tile.TILE_WIDTH, 0);
-            Tile.soilTile.Draw(g, 1 * Tile.TILE_WIDTH, 0);
-            Tile.waterTile.Draw(g, 2 * Tile.TILE_WIDTH, 0);
-            Tile.mountainTile.Draw(g, 3 * Tile.TILE_WIDTH, 0);
-            Tile.treeTile.Draw(g, 4 * Tile.TILE_WIDTH, 0);
+        /// operatie de desenare
+        ///Trebuie obtinuta starea curenta pentru care urmeaza a se actualiza starea, atentie trebuie sa fie diferita de null.
+        if(State.GetState() != null)
+        {
+            ///Actualizez starea curenta a jocului daca exista.
+            State.GetState().Draw(g);
+        }
+        /// end operatie de desenare
 
-            g.drawRect(1 * Tile.TILE_WIDTH, 1 * Tile.TILE_HEIGHT, Tile.TILE_WIDTH, Tile.TILE_HEIGHT);
-
-
-            // end operatie de desenare
             /// Se afiseaza pe ecran
         bs.show();
 
             /// Elibereaza resursele de memorie aferente contextului grafic curent (zonele de memorie ocupate de
             /// elementele grafice ce au fost desenate pe canvas).
         g.dispose();
+    }
+    /*! \fn public int GetWidth()
+        \brief Returneaza latimea ferestrei
+     */
+    public int GetWidth()
+    {
+        return wnd.GetWndWidth();
+    }
+
+    /*! \fn public int GetHeight()
+        \brief Returneaza inaltimea ferestrei
+     */
+    public int GetHeight()
+    {
+        return wnd.GetWndHeight();
+    }
+
+    /*! \fn public KeyManager GetKeyManager()
+        \brief Returneaza obiectul care gestioneaza tastatura.
+     */
+    public KeyManager GetKeyManager() {
+
+        return keyManager;
+    }
+
+    /*! \fn public KeyManager GetKeyManager()
+        \brief Returneaza obiectul care gestioneaza mouseul.
+     */
+    public MouseManager GetMouseManager() {
+        return mouseManager;
+    }
+
+    public JFrame GetWindowFrame() {
+        return wnd.GetWndFrame();
+    }
+
+    public State getPlayState() {
+        return playState;
     }
 }
 

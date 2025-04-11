@@ -24,6 +24,8 @@ public class Assets
     public static BufferedImage rockLeft;
     public static BufferedImage rockRight;
     public static BufferedImage tree;
+    public static BufferedImage menuBackground;
+
 
     /*! \fn public static void Init()
         \brief Functia initializaza referintele catre elementele grafice utilizate.
@@ -51,5 +53,7 @@ public class Assets
         rockDown = sheet.crop(3, 2);
         rockLeft = sheet.crop(0, 3);
         rockRight = sheet.crop(1, 3);
+
+        menuBackground = ImageLoader.LoadImage("/textures/MainMenu.jpeg");
     }
 }

@@ -33,8 +33,9 @@ public class GameWindow
          */
     public GameWindow(String title, int width, int height){
         wndTitle    = title;    /*!< Retine titlul ferestrei.*/
-        wndWidth    = width;    /*!< Retine latimea ferestrei.*/
-        wndHeight   = height;   /*!< Retine inaltimea ferestrei.*/
+        Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
+        wndWidth = screenSize.width;
+        wndHeight = screenSize.height;
         wndFrame    = null;     /*!< Fereastra nu este construita.*/
     }
 
@@ -118,5 +119,13 @@ public class GameWindow
      */
     public Canvas GetCanvas() {
         return canvas;
+    }
+
+    /*! \fn public int GetCanvas()
+        \brief Returneaza referinta catre canvas-ul din fereastra pe care se poate desena.
+     */
+    public JFrame GetWndFrame()
+    {
+        return wndFrame;
     }
 }
