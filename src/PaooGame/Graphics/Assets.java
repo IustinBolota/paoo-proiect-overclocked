@@ -9,21 +9,13 @@ import java.awt.image.BufferedImage;
  */
 public class Assets
 {
-        /// Referinte catre elementele grafice (dale) utilizate in joc.
-    public static BufferedImage playerLeft;
-    public static BufferedImage playerRight;
-    public static BufferedImage soil;
-    public static BufferedImage grass;
-    public static BufferedImage mountain;
-    public static BufferedImage townGrass;
-    public static BufferedImage townGrassDestroyed;
-    public static BufferedImage townSoil;
-    public static BufferedImage water;
-    public static BufferedImage rockUp;
-    public static BufferedImage rockDown;
-    public static BufferedImage rockLeft;
-    public static BufferedImage rockRight;
-    public static BufferedImage tree;
+    /// Referinte catre elementele grafice (dale) utilizate in joc.
+    public static BufferedImage platform;
+    public static BufferedImage earth;
+    public static BufferedImage rocket;
+    public static BufferedImage box;
+    public static BufferedImage bg_lv1;
+    public static BufferedImage buildings_lv1;
     public static BufferedImage menuBackground;
 
 
@@ -36,23 +28,15 @@ public class Assets
     public static void Init()
     {
             /// Se creaza temporar un obiect SpriteSheet initializat prin intermediul clasei ImageLoader
-        SpriteSheet sheet = new SpriteSheet(ImageLoader.LoadImage("/textures/PaooGameSpriteSheet.png"));
+        SpriteSheet sheet_bg = new SpriteSheet(ImageLoader.LoadImage("/textures/scifi_platformTiles_32x32.png"), 32, 32);
 
-            /// Se obtin subimaginile corespunzatoare elementelor necesare.
-        grass = sheet.crop(0, 0);
-        soil = sheet.crop(1, 0);
-        water = sheet.crop(2, 0);
-        mountain = sheet.crop(3, 0);
-        townGrass = sheet.crop(0, 1);
-        townGrassDestroyed = sheet.crop(1, 1);
-        townSoil = sheet.crop(2, 1);
-        tree = sheet.crop(3, 1);
-        playerLeft = sheet.crop(0, 2);
-        playerRight = sheet.crop(1, 2);
-        rockUp = sheet.crop(2, 2);
-        rockDown = sheet.crop(3, 2);
-        rockLeft = sheet.crop(0, 3);
-        rockRight = sheet.crop(1, 3);
+        /// Se obtin subimaginile corespunzatoare elementelor necesare.
+        platform = sheet_bg.crop(1,22);
+        earth = sheet_bg.crop(30, 6);
+        box = sheet_bg.crop(3, 5);
+
+        SpriteSheet sheet_rk = new SpriteSheet(ImageLoader.LoadImage("/textures/LandingCraft.png"), 64, 64);
+        rocket = sheet_rk.crop(0, 0);
 
         menuBackground = ImageLoader.LoadImage("/textures/MainMenu.jpeg");
     }

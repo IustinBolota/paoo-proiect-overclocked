@@ -37,6 +37,10 @@ public abstract class State
         return currentState;
     }
 
+    public static void SetNextState(State state) {
+        nextState = state;
+    }
+
     public State getNextState() {
         return nextState;
     }

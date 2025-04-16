@@ -10,6 +10,7 @@ import PaooGame.Tiles.Tile;
 import javax.swing.*;
 import java.awt.*;
 import java.awt.image.BufferStrategy;
+import java.io.IOException;
 
 
 /*! \class Game
@@ -106,11 +107,31 @@ public class Game implements Runnable
         Sunt construite elementele grafice (assets): dale, player, elemente active si pasive.
 
      */
-    private void InitGame()
-    {
+    private void InitGame() throws IOException {
         wnd = new GameWindow("The Forgotten Orbit", 800, 600);
             /// Este construita fereastra grafica.
         wnd.BuildGameWindow();
+
+        wnd.GetCanvas().requestFocus(); // Make sure input events work
+
+        // Delay buffer strategy creation until the window is visible
+        // Make sure the frame is visible before creating the buffer strategy
+        wnd.GetWndFrame().setVisible(true);
+
+// Wait until canvas is displayable
+        while (!wnd.GetCanvas().isDisplayable()) {
+            try {
+                Thread.sleep(10);
+            } catch (InterruptedException e) {
+                e.printStackTrace();
+            }
+        }
+
+// Now create the buffer strategy
+        System.out.println("Creating buffer strategy...");
+        wnd.GetCanvas().createBufferStrategy(3);
+
+
         ///Sa ataseaza ferestrei managerul de tastatura pentru a primi evenimentele furnizate de fereastra.
         wnd.GetWndFrame().addKeyListener(keyManager);
 
@@ -121,8 +142,8 @@ public class Game implements Runnable
         ///Se construieste obiectul de tip shortcut ce va retine o serie de referinte catre elementele importante din program.
         refLink = new RefLinks(this);
         ///Definirea starilor programului
-        playState       = new PlayState(refLink);
         menuState       = new MenuState(refLink);
+        playState       = new PlayState(refLink);
         settingsState   = new SettingsState(refLink);
         aboutState      = new AboutState(refLink);
             ///Seteaza starea implicita cu care va fi lansat programul in executie
@@ -136,23 +157,27 @@ public class Game implements Runnable
      */
     public void run()
     {
-            /// Initializeaza obiectul game
-        InitGame();
+        /// Initializeaza obiectul game
+        try {
+            InitGame();
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
         long oldTime = System.nanoTime();   /*!< Retine timpul in nanosecunde aferent frame-ului anterior.*/
         long curentTime;                    /*!< Retine timpul curent de executie.*/
 
-            /// Apelul functiilor Update() & Draw() trebuie realizat la fiecare 16.7 ms
-            /// sau mai bine spus de 60 ori pe secunda.
+        /// Apelul functiilor Update() & Draw() trebuie realizat la fiecare 16.7 ms
+        /// sau mai bine spus de 60 ori pe secunda.
 
         final int framesPerSecond   = 60; /*!< Constanta intreaga initializata cu numarul de frame-uri pe secunda.*/
         final double timeFrame      = 1000000000 / framesPerSecond; /*!< Durata unui frame in nanosecunde.*/
 
-            /// Atat timp timp cat threadul este pornit Update() & Draw()
+        /// Atat timp timp cat threadul este pornit Update() & Draw()
         while (runState == true)
         {
-                /// Se obtine timpul curent
+            /// Se obtine timpul curent
             curentTime = System.nanoTime();
-                /// Daca diferenta de timp dintre curentTime si oldTime mai mare decat 16.6 ms
+            /// Daca diferenta de timp dintre curentTime si oldTime mai mare decat 16.6 ms
             if((curentTime - oldTime) > timeFrame)
             {
                 /// Actualizeaza pozitiile elementelor
@@ -232,14 +257,16 @@ public class Game implements Runnable
             /// Trebuie obtinuta starea curenta pentru care urmeaza a se actualiza starea, trebuie sa fie diferita de null!
         if (State.GetState() != null)
         {
+            System.out.println("Current State: " + State.GetState().getClass().getSimpleName()); // Debug print
                 /// Actualizez starea curenta a jocului daca exista
             State.GetState().Update();
+            /*
+            System.out.println("Am iesit din update menu");
+            //System.out.println(g);
+            State.GetState().Draw(g);
+            System.out.println("Am iesit din draw menu");
 
-            State next = State.GetState().getNextState();
-            if (next != null) {
-                State.GetState().clearNextState(); // previne schimbari repetate
-                State.SetState(next);
-            }
+             */
         }
 
     }
@@ -251,34 +278,74 @@ public class Game implements Runnable
      */
     private void Draw()
     {
-            /// Returnez bufferStrategy pentru canvasul existent
+        /// Returnez bufferStrategy pentru canvasul existent
         bs = wnd.GetCanvas().getBufferStrategy();
-            /// Verific daca buffer strategy a fost construit sau nu
+
+
+        ///  solutie f proasta
+
+        for (int i = 0; i < 3; i++) {
+            bs = wnd.GetCanvas().getBufferStrategy();
+            if (bs != null) break;
+            try {
+                Thread.sleep(10);
+            } catch (InterruptedException e) {
+                e.printStackTrace();
+            }
+        }
+        if (bs == null) return;
+
+
+        /// se incheie solutia proasta
+
+        /// Verific daca buffer strategy a fost construit sau nu
         if(bs == null)
         {
-                /// Se executa doar la primul apel al metodei Draw()
+            /// Se executa doar la primul apel al metodei Draw()
             try
             {
-                    /// Se construieste tripul buffer
+                /// Se construieste tripul buffer
+                if (wnd.GetCanvas().getParent() == null) {
+                    System.out.println("Canvas not added to window yet!");
+                } else {
+                    System.out.println("Canvas is present in window!");
+                }
+
                 wnd.GetCanvas().createBufferStrategy(3);
+
                 return;
             }
             catch (Exception e)
             {
-                    /// Afisez informatii despre problema aparuta pentru depanare.
+                /// Afisez informatii despre problema aparuta pentru depanare.
                 e.printStackTrace();
             }
         }
-            /// Se obtine contextul grafic curent in care se poate desena.
+
+        bs = wnd.GetCanvas().getBufferStrategy();
+        System.out.println("Am ajuns aici 1");
+        System.out.println("g este " + g);
+        System.out.println("bs este " + bs);
+
+        if (!wnd.GetCanvas().isDisplayable()) {
+            System.out.println("Canvas is not displayable yet!");
+            return;
+        }
+
+        /// Se obtine contextul grafic curent in care se poate desena.
         g = bs.getDrawGraphics();
-            /// Se sterge ce era
+
+        /// Se sterge ce era
+        System.out.println("Am ajuns aici 2");
         g.clearRect(0, 0, wnd.GetWndWidth(), wnd.GetWndHeight());
 
         /// operatie de desenare
         ///Trebuie obtinuta starea curenta pentru care urmeaza a se actualiza starea, atentie trebuie sa fie diferita de null.
+        System.out.println("!!!!Starea inainte este " + State.GetState() + " !!!!");
         if(State.GetState() != null)
         {
             ///Actualizez starea curenta a jocului daca exista.
+            System.out.println("g este " + g + " inainte de apel");
             State.GetState().Draw(g);
         }
         /// end operatie de desenare

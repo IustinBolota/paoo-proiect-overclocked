@@ -1,6 +1,7 @@
 package PaooGame.States;
 
 import PaooGame.Graphics.Assets;
+import PaooGame.Graphics.ImageLoader;
 import PaooGame.RefLinks;
 
 import javax.imageio.ImageIO;
@@ -48,6 +49,7 @@ public class MenuState extends State
     }
 
     private void initializeUI() {
+
         JFrame frame = refLink.GetWindowFrame();
 
         // sterge componente deja existente
@@ -138,6 +140,12 @@ public class MenuState extends State
     @Override
     public void Draw(Graphics g) {
         // deseneaza doar bg, butoanele sunt desenate de swing
+        System.out.println("MenuState is drawing!");
+        //System.out.println("g este " + g + " in apel");
+        if (g == null) {
+            System.out.println("ERROR: Graphics context is null!");
+        }
+        assert g != null;
         g.drawImage(Assets.menuBackground, 0, 0, refLink.GetWidth(), refLink.GetHeight(), null);
     }
 
@@ -158,6 +166,8 @@ public class MenuState extends State
             public void mouseEntered(MouseEvent evt) {
                 button.setForeground(new Color(255, 255, 255));
                 button.setFont(new Font("Roboto", Font.BOLD, 24));
+                button.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+
             }
 
             public void mouseExited(MouseEvent evt) {
@@ -171,12 +181,22 @@ public class MenuState extends State
             @Override
             public void actionPerformed(ActionEvent e) {
                 if (text.equals("New Game")) {
-                    nextState = refLink.GetGame().getPlayState(); // nu schimba starea direct, doar o seteaza
-                    //State.SetState(refLink.GetGame().getPlayState());
+                    System.out.println("Hei eu sam intrat aici");
+                    State.SetNextState(refLink.GetGame().getPlayState());
+                    State next = State.GetState().getNextState();
+                    if (next != null) {
+                        System.out.println("Switching from " + State.GetState() + " to " + next);
+                        State.SetState(next);
+                        State.GetState().clearNextState(); // previne schimbari repetate
+                        System.out.println("The state is now: " + State.GetState());
+                    }
                     cleanUpUI();
+                    refLink.GetWindowFrame().repaint();
                 }
             }
         });
+
+
 
         return button;
     }
@@ -184,13 +204,27 @@ public class MenuState extends State
     private void cleanUpUI() {
         if (layeredPane != null) {
             JFrame frame = refLink.GetWindowFrame();
-            frame.getContentPane().removeAll();
+
+            // Elimină componentele din layeredPane
+            layeredPane.removeAll();
+            layeredPane.revalidate();
+            layeredPane.repaint();
+
+            // Opțional: elimină layeredPane din frame
+            frame.remove(layeredPane);
             frame.revalidate();
             frame.repaint();
-            layeredPane = null;
+
+            // Curăță referințele
             buttonPanel = null;
+            layeredPane = null;
+            titleLabel1 = null;
+            titleLabel2 = null;
+
+            frame.setContentPane(new JPanel()); // Replace UI with an empty panel
         }
     }
+
 
     private Font loadCustomFont(String path, float size) {
         try {

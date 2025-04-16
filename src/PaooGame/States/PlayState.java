@@ -6,6 +6,7 @@ import PaooGame.Maps.Map;
 import PaooGame.RefLinks;
 
 import java.awt.*;
+import java.io.IOException;
 
 /*! \class public class PlayState extends State
     \brief Implementeaza/controleaza jocul.
@@ -20,8 +21,7 @@ public class PlayState extends State
 
         \param refLink O referinta catre un obiect "shortcut", obiect ce contine o serie de referinte utile in program.
      */
-    public PlayState(RefLinks refLink)
-    {
+    public PlayState(RefLinks refLink) throws IOException {
             ///Apel al constructorului clasei de baza
         super(refLink);
             ///Construieste harta jocului
@@ -38,6 +38,7 @@ public class PlayState extends State
     @Override
     public void Update()
     {
+        System.out.println("PlayState is updating!");
         map.Update();
         hero.Update();
     }
@@ -50,7 +51,8 @@ public class PlayState extends State
     @Override
     public void Draw(Graphics g)
     {
-        map.Draw(g);
-        hero.Draw(g);
+        g.clearRect(0, 0, refLink.GetWidth(), refLink.GetHeight()); // curata ecranul
+        System.out.println("PlayState is drawing!");
+        map.MapDraw(g);
     }
 }

@@ -11,18 +11,20 @@ import java.awt.image.BufferedImage;
 public class SpriteSheet
 {
     private BufferedImage       spriteSheet;              /*!< Referinta catre obiectul BufferedImage ce contine sprite sheet-ul.*/
-    private static final int    tileWidth   = 48;   /*!< Latimea unei dale din sprite sheet.*/
-    private static final int    tileHeight  = 48;   /*!< Inaltime unei dale din sprite sheet.*/
+    private static int    tileWidth;   /*!< Latimea unei dale din sprite sheet.*/
+    private static int    tileHeight;   /*!< Inaltime unei dale din sprite sheet.*/
 
     /*! \fn public SpriteSheet(BufferedImage sheet)
         \brief Constructor, initializeaza spriteSheet.
 
         \param img Un obiect BufferedImage valid.
      */
-    public SpriteSheet(BufferedImage buffImg)
+    public SpriteSheet(BufferedImage buffImg, int tileHeight, int  tileWidth)
     {
-            /// Retine referinta catre BufferedImage object.
+        /// Retine referinta catre BufferedImage object.
         spriteSheet = buffImg;
+        SpriteSheet.tileHeight = tileHeight;
+        SpriteSheet.tileWidth = tileWidth;
     }
 
     /*! \fn public BufferedImage crop(int x, int y)
