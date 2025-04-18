@@ -22,7 +22,7 @@ public class MenuState extends State
     private JButton newGameBtn, loadGameBtn, leaderboardBtn;
     private JLayeredPane layeredPane; /// pentru a separa randarile de butoane
 
-    private JPanel buttonPanel; // pentru a tine butoanele
+private JPanel buttonPanel; // pentru a tine butoanele
     private JLabel titleLabel1; // pentru titlu 1
     private JLabel titleLabel2; // pentru titlu2
 
@@ -33,7 +33,7 @@ public class MenuState extends State
      */
     public MenuState(RefLinks refLink)
     {
-            ///Apel al constructorului clasei de baza.
+        ///Apel al constructorului clasei de baza.
         super(refLink);
     }
 
@@ -181,20 +181,34 @@ public class MenuState extends State
             @Override
             public void actionPerformed(ActionEvent e) {
                 if (text.equals("New Game")) {
-                    System.out.println("Hei eu sam intrat aici");
-                    State.SetNextState(refLink.GetGame().getPlayState());
-                    State next = State.GetState().getNextState();
-                    if (next != null) {
-                        System.out.println("Switching from " + State.GetState() + " to " + next);
-                        State.SetState(next);
-                        State.GetState().clearNextState(); // previne schimbari repetate
-                        System.out.println("The state is now: " + State.GetState());
-                    }
-                    cleanUpUI();
-                    refLink.GetWindowFrame().repaint();
+                    cleanUpUI(); // remove layered pane and buttons
+
+                    State.SetState(refLink.GetGame().getPlayState()); // switch state
+
+                    JFrame frame = refLink.GetWindowFrame();
+
+                    // Make sure canvas is added again
+                    Canvas canvas = (Canvas) refLink.GetGame().GetCanvas();
+                    frame.setContentPane(new JPanel(new BorderLayout())); // reset to panel
+                    frame.getContentPane().add(canvas, BorderLayout.CENTER); // add canvas
+
+                    frame.pack();
+                    frame.revalidate();
+                    frame.repaint();
+
+                    // 💡 VERY IMPORTANT: Recreate buffer strategy in the next frame
+                    // Schedule it after repaint completes (using invokeLater)
+                    SwingUtilities.invokeLater(() -> {
+                        if (canvas.isDisplayable()) {
+                            canvas.createBufferStrategy(3);
+                        } else {
+                            System.out.println("Canvas still not displayable after menu cleanup!");
+                        }
+                    });
                 }
             }
         });
+
 
 
 
@@ -205,23 +219,19 @@ public class MenuState extends State
         if (layeredPane != null) {
             JFrame frame = refLink.GetWindowFrame();
 
-            // Elimină componentele din layeredPane
-            layeredPane.removeAll();
-            layeredPane.revalidate();
-            layeredPane.repaint();
+            // Remove all components
+            frame.getContentPane().removeAll();
 
-            // Opțional: elimină layeredPane din frame
-            frame.remove(layeredPane);
+            // Reset the content pane to a basic JPanel
+            frame.setContentPane(new JPanel());
             frame.revalidate();
             frame.repaint();
 
-            // Curăță referințele
+            // Clear references
             buttonPanel = null;
             layeredPane = null;
             titleLabel1 = null;
             titleLabel2 = null;
-
-            frame.setContentPane(new JPanel()); // Replace UI with an empty panel
         }
     }
 

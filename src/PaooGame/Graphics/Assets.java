@@ -38,6 +38,10 @@ public class Assets
         SpriteSheet sheet_rk = new SpriteSheet(ImageLoader.LoadImage("/textures/LandingCraft.png"), 64, 64);
         rocket = sheet_rk.crop(0, 0);
 
+        bg_lv1 = ImageLoader.LoadImage("/textures/background_lvl1.png");
+        buildings_lv1 = ImageLoader.LoadImage("/textures/buildings_lvl1.png");
+
         menuBackground = ImageLoader.LoadImage("/textures/MainMenu.jpeg");
+
     }
 }

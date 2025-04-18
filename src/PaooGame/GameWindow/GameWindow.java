@@ -74,7 +74,7 @@ public class GameWindow
         wndFrame.setLocationRelativeTo(null);
             /// Implicit o fereastra cand este creata nu este vizibila motiv pentru
             /// care trebuie setata aceasta proprietate
-        wndFrame.setVisible(true);
+
 
             /// Creaza obiectul de tip canvas (panza) pe care se poate desena.
         canvas = new Canvas();
@@ -96,6 +96,7 @@ public class GameWindow
             /// Urmatorul apel de functie are ca scop eventuala redimensionare a ferestrei
             /// ca tot ce contine sa poate fi afisat complet
         wndFrame.pack();
+        wndFrame.setVisible(true);
     }
 
     /*! \fn public int GetWndWidth()

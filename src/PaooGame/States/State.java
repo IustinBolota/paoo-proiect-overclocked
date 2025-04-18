@@ -13,7 +13,7 @@ import java.awt.*;
  */
 public abstract class State
 {
-        ///Urmatoarele atribute sunt statice pentru a evita dealocarea spatiului de memorie la trecerea dintr-o stare in alta.
+    ///Urmatoarele atribute sunt statice pentru a evita dealocarea spatiului de memorie la trecerea dintr-o stare in alta.
     protected static State previousState  = null; /*!< Referinta catre starea anterioara a jocului.*/
     protected static State currentState   = null; /*!< Referinta catre starea curenta a jocului: game, meniu, settings, about etc.*/
     protected static State nextState   = null; /*!< Referinta catre starea viitoare a jocului: game, meniu, settings, about etc.*/
@@ -49,8 +49,8 @@ public abstract class State
         nextState = null;
     }
 
-        ///Metoda abstracta destinata actualizarii starii curente
+    ///Metoda abstracta destinata actualizarii starii curente
     public abstract void Update();
-        ///Metoda abstracta destinata desenarii starii curente
+    ///Metoda abstracta destinata desenarii starii curente
     public abstract void Draw(Graphics g);
 }

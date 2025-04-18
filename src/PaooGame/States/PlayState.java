@@ -22,13 +22,13 @@ public class PlayState extends State
         \param refLink O referinta catre un obiect "shortcut", obiect ce contine o serie de referinte utile in program.
      */
     public PlayState(RefLinks refLink) throws IOException {
-            ///Apel al constructorului clasei de baza
+        ///Apel al constructorului clasei de baza
         super(refLink);
-            ///Construieste harta jocului
+        ///Construieste harta jocului
         map = new Map(refLink);
-            ///Referinta catre harta construita este setata si in obiectul shortcut pentru a fi accesibila si in alte clase ale programului.
+        ///Referinta catre harta construita este setata si in obiectul shortcut pentru a fi accesibila si in alte clase ale programului.
         refLink.SetMap(map);
-            ///Construieste eroul
+        ///Construieste eroul
         hero = new Hero(refLink,100, 100);
     }
 

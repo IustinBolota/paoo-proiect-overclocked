@@ -1,5 +1,6 @@
 package PaooGame.Maps;
 
+import PaooGame.Graphics.Assets;
 import PaooGame.RefLinks;
 import PaooGame.Tiles.Tile;
 
@@ -43,7 +44,8 @@ public Map(RefLinks refLink) throws IOException {
     Metoda este declarata privat deoarece trebuie apelata doar in metoda Draw()
  */
     public void MapDraw(Graphics g){
-
+        g.drawImage(Assets.bg_lv1, 0, 0, refLink.GetWidth(), refLink.GetHeight(), null);
+        g.drawImage(Assets.buildings_lv1, 0, 0, refLink.GetWidth(), refLink.GetHeight(), null);
         for(int i=0; i<tileMap.length; i++){
             for(int j=0; j<tileMap[i].length; j++){
                 if(tileMap[i][j]!=-1) {

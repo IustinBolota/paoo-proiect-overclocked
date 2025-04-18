@@ -89,15 +89,15 @@ public class Game implements Runnable
      */
     public Game(String title, int width, int height)
     {
-            /// Obiectul GameWindow este creat insa fereastra nu este construita
-            /// Acest lucru va fi realizat in metoda init() prin apelul
-            /// functiei BuildGameWindow();
+        /// Obiectul GameWindow este creat insa fereastra nu este construita
+        /// Acest lucru va fi realizat in metoda init() prin apelul
+        /// functiei BuildGameWindow();
         wnd = new GameWindow(title, width, height);
-            /// Resetarea flagului runState ce indica starea firului de executie (started/stoped)
+        /// Resetarea flagului runState ce indica starea firului de executie (started/stoped)
         runState = false;
 
-            keyManager = new KeyManager();
-            mouseManager = new MouseManager();
+        keyManager = new KeyManager();
+        mouseManager = new MouseManager();
     }
 
     /*! \fn private void init()
@@ -109,7 +109,7 @@ public class Game implements Runnable
      */
     private void InitGame() throws IOException {
         wnd = new GameWindow("The Forgotten Orbit", 800, 600);
-            /// Este construita fereastra grafica.
+        /// Este construita fereastra grafica.
         wnd.BuildGameWindow();
 
         wnd.GetCanvas().requestFocus(); // Make sure input events work
@@ -128,8 +128,8 @@ public class Game implements Runnable
         }
 
 // Now create the buffer strategy
-        System.out.println("Creating buffer strategy...");
-        wnd.GetCanvas().createBufferStrategy(3);
+//        System.out.println("Creating buffer strategy...");
+//        wnd.GetCanvas().createBufferStrategy(3);
 
 
         ///Sa ataseaza ferestrei managerul de tastatura pentru a primi evenimentele furnizate de fereastra.
@@ -146,7 +146,7 @@ public class Game implements Runnable
         playState       = new PlayState(refLink);
         settingsState   = new SettingsState(refLink);
         aboutState      = new AboutState(refLink);
-            ///Seteaza starea implicita cu care va fi lansat programul in executie
+        ///Seteaza starea implicita cu care va fi lansat programul in executie
         State.SetState(menuState);
     }
 
@@ -199,17 +199,17 @@ public class Game implements Runnable
     {
         if(runState == false)
         {
-                /// Se actualizeaza flagul de stare a threadului
+            /// Se actualizeaza flagul de stare a threadului
             runState = true;
-                /// Se construieste threadul avand ca parametru obiectul Game. De retinut faptul ca Game class
-                /// implementeaza interfata Runnable. Threadul creat va executa functia run() suprascrisa in clasa Game.
+            /// Se construieste threadul avand ca parametru obiectul Game. De retinut faptul ca Game class
+            /// implementeaza interfata Runnable. Threadul creat va executa functia run() suprascrisa in clasa Game.
             gameThread = new Thread(this);
-                /// Threadul creat este lansat in executie (va executa metoda run())
+            /// Threadul creat este lansat in executie (va executa metoda run())
             gameThread.start();
         }
         else
         {
-                /// Thread-ul este creat si pornit deja
+            /// Thread-ul este creat si pornit deja
             return;
         }
     }
@@ -223,24 +223,24 @@ public class Game implements Runnable
     {
         if(runState == true)
         {
-                /// Actualizare stare thread
+            /// Actualizare stare thread
             runState = false;
-                /// Metoda join() arunca exceptii motiv pentru care trebuie incadrata intr-un block try - catch.
+            /// Metoda join() arunca exceptii motiv pentru care trebuie incadrata intr-un block try - catch.
             try
             {
-                    /// Metoda join() pune un thread in asteptare panca cand un altul isi termina executie.
-                    /// Totusi, in situatia de fata efectul apelului este de oprire a threadului.
+                /// Metoda join() pune un thread in asteptare panca cand un altul isi termina executie.
+                /// Totusi, in situatia de fata efectul apelului este de oprire a threadului.
                 gameThread.join();
             }
             catch(InterruptedException ex)
             {
-                    /// In situatia in care apare o exceptie pe ecran vor fi afisate informatii utile pentru depanare.
+                /// In situatia in care apare o exceptie pe ecran vor fi afisate informatii utile pentru depanare.
                 ex.printStackTrace();
             }
         }
         else
         {
-                /// Thread-ul este oprit deja.
+            /// Thread-ul este oprit deja.
             return;
         }
     }
@@ -252,13 +252,13 @@ public class Game implements Runnable
      */
     private void Update()
     {
-            /// Determina starea tastelor
+        /// Determina starea tastelor
         keyManager.Update();
-            /// Trebuie obtinuta starea curenta pentru care urmeaza a se actualiza starea, trebuie sa fie diferita de null!
+        /// Trebuie obtinuta starea curenta pentru care urmeaza a se actualiza starea, trebuie sa fie diferita de null!
         if (State.GetState() != null)
         {
             System.out.println("Current State: " + State.GetState().getClass().getSimpleName()); // Debug print
-                /// Actualizez starea curenta a jocului daca exista
+            /// Actualizez starea curenta a jocului daca exista
             State.GetState().Update();
             /*
             System.out.println("Am iesit din update menu");
@@ -350,11 +350,11 @@ public class Game implements Runnable
         }
         /// end operatie de desenare
 
-            /// Se afiseaza pe ecran
+        /// Se afiseaza pe ecran
         bs.show();
 
-            /// Elibereaza resursele de memorie aferente contextului grafic curent (zonele de memorie ocupate de
-            /// elementele grafice ce au fost desenate pe canvas).
+        /// Elibereaza resursele de memorie aferente contextului grafic curent (zonele de memorie ocupate de
+        /// elementele grafice ce au fost desenate pe canvas).
         g.dispose();
     }
     /*! \fn public int GetWidth()
@@ -395,5 +395,8 @@ public class Game implements Runnable
     public State getPlayState() {
         return playState;
     }
-}
 
+    public Component GetCanvas() {
+        return wnd.GetCanvas();
+    }
+}
