@@ -109,6 +109,7 @@ public class Game implements Runnable
      */
     private void InitGame() throws IOException {
         wnd = new GameWindow("The Forgotten Orbit", 800, 600);
+        System.out.println("Wnd width:"+wnd.GetWndWidth()+"\nWnd height:"+wnd.GetWndHeight());
         /// Este construita fereastra grafica.
         wnd.BuildGameWindow();
 

@@ -10,10 +10,11 @@ public class Tile
 {
     private static final int NO_TILES   = 32;
     public static Tile[] tiles          = new Tile[NO_TILES];       /*!< Vector de referinte de tipuri de dale.*/
-    public static Tile earthTile        = new EarthTile(0);     /*!< Dala de tip iarba*/
-    public static Tile platformTile     = new PlatformTile(1);  /*!< Dala de tip munte/piatra*/
-    public static Tile rocketTile       = new RocketTile(2);     /*!< Dala de tip apa*/
-    public static Tile boxTile          = new BoxTile(3);      /*!< Dala de tip copac*/
+    public static Tile earthTile        = new EarthTile(1);     /*!< Dala de tip iarba*/
+    public static Tile platformTile     = new PlatformTile(2);  /*!< Dala de tip munte/piatra*/
+    public static Tile rocketUpTile       = new RocketUpTile(3);     /*!< Dala de tip apa*/
+    public static Tile boxTile          = new BoxTile(4);      /*!< Dala de tip copac*/
+    public static Tile rocketDownTile       = new RocketDownTile(5);
         /// De remarcat ca urmatoarele dale sunt statice si publice. Acest lucru imi permite sa le am incarcate
         /// o singura data in memorie
         /*!< Dala de tip copac*/

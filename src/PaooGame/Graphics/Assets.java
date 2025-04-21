@@ -12,7 +12,8 @@ public class Assets
     /// Referinte catre elementele grafice (dale) utilizate in joc.
     public static BufferedImage platform;
     public static BufferedImage earth;
-    public static BufferedImage rocket;
+    public static BufferedImage rocket_up;
+    public static BufferedImage rocket_down;
     public static BufferedImage box;
     public static BufferedImage bg_lv1;
     public static BufferedImage buildings_lv1;
@@ -35,8 +36,9 @@ public class Assets
         earth = sheet_bg.crop(30, 6);
         box = sheet_bg.crop(3, 5);
 
-        SpriteSheet sheet_rk = new SpriteSheet(ImageLoader.LoadImage("/textures/LandingCraft.png"), 64, 64);
-        rocket = sheet_rk.crop(0, 0);
+        SpriteSheet sheet_rk = new SpriteSheet(ImageLoader.LoadImage("/textures/LandingCraft.png"), 32, 32);
+        rocket_up = sheet_rk.crop(0, 0);
+        rocket_down = sheet_rk.crop(0,1);
 
         bg_lv1 = ImageLoader.LoadImage("/textures/background_lvl1.png");
         buildings_lv1 = ImageLoader.LoadImage("/textures/buildings_lvl1.png");
