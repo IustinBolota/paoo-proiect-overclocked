@@ -1,5 +1,6 @@
 package PaooGame.Graphics;
 
+import java.awt.*;
 import java.awt.image.BufferedImage;
 
 /*! \class public class Assets
@@ -18,6 +19,13 @@ public class Assets
     public static BufferedImage bg_lv1;
     public static BufferedImage buildings_lv1;
     public static BufferedImage menuBackground;
+    public static BufferedImage heroStandingRight;
+    public static BufferedImage heroStandingLeft;
+    public static BufferedImage[] heroWalkRight;
+    public static BufferedImage[] heroWalkLeft;
+    public static BufferedImage[] heroJumpLeft;
+    public static BufferedImage[] heroJumpRight;
+
 
 
     /*! \fn public static void Init()
@@ -44,6 +52,24 @@ public class Assets
         buildings_lv1 = ImageLoader.LoadImage("/textures/buildings_lvl1.png");
 
         menuBackground = ImageLoader.LoadImage("/textures/MainMenu.jpeg");
+
+        heroWalkRight = new BufferedImage[8];
+        heroWalkLeft = new BufferedImage[8];
+
+        heroStandingLeft = ImageLoader.LoadImage("/textures/hero/standing_left.png");
+        heroStandingRight = ImageLoader.LoadImage("/textures/hero/standing_right.png");
+        for (int i = 0; i < 8; i++)
+            heroWalkRight[i] = ImageLoader.LoadImage("/textures/hero/walk_right_" + i + ".png");
+        for (int i = 0; i < 8; i++)
+            heroWalkLeft[i] = ImageLoader.LoadImage("/textures/hero/walk_left_" + i + ".png");
+
+        heroJumpLeft = new BufferedImage[2];
+        heroJumpRight = new BufferedImage[2];
+        for(int i = 0; i < 2; i++)
+            heroJumpLeft[i] = ImageLoader.LoadImage("/textures/hero/jump_left_" + i + ".png");
+        for(int i = 0; i < 2; i++)
+            heroJumpRight[i] = ImageLoader.LoadImage("/textures/hero/jump_right_" + i + ".png");
+
 
     }
 }

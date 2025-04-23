@@ -17,5 +17,6 @@ public class EarthTile extends Tile
         /// Apel al constructorului clasei de baza
         super(Assets.earth, id);
         Tile.tiles[id] = this;
+        solid = true;
     }
 }

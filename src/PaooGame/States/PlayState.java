@@ -33,8 +33,8 @@ public class PlayState extends State
         refLink.SetMap(map);
         System.out.println("Map width:"+map.getWidth()+"\nMap height:"+map.getHeight());
         ///Construieste eroul
-        hero = new Hero(refLink,100, 100);
         camera = new Camera(0, 0, refLink.GetWidth(), refLink.GetHeight(), 1.0);
+        hero = new Hero(refLink,100, 558, camera);
 
     }
 
@@ -45,9 +45,11 @@ public class PlayState extends State
     public void Update()
     {
         System.out.println("PlayState is updating!");
+        refLink.GetKeyManager().Update(); // actualizeaza starea tastelor
         map.Update();
         hero.Update();
-        camera.setPosition(camera.getX()+2, camera.getY(), map.getWidth(), map.getHeight());
+        camera.setPosition((int)hero.GetX() -100, (int)hero.GetY(), map.getWidth(), map.getHeight());
+
     }
 
     /*! \fn public void Draw(Graphics g)
@@ -61,5 +63,6 @@ public class PlayState extends State
         g.clearRect(0, 0, refLink.GetWidth(), refLink.GetHeight()); // curata ecranul
         System.out.println("PlayState is drawing!");
         map.MapDraw(g, camera);
+        hero.Draw(g);
     }
 }

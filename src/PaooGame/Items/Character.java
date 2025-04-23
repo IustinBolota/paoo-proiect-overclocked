@@ -1,6 +1,7 @@
 package PaooGame.Items;
 
 import PaooGame.RefLinks;
+import PaooGame.Tiles.Tile;
 
 /*! \class public abstract class Character extends Item
     \brief Defineste notiunea abstracta de caracter/individ/fiinta din joc.
@@ -12,13 +13,19 @@ public abstract class Character extends Item
 {
     public static final int DEFAULT_LIFE            = 10;   /*!< Valoarea implicita a vietii unui caracter.*/
     public static final float DEFAULT_SPEED         = 3.0f; /*!< Viteza implicita a unu caracter.*/
-    public static final int DEFAULT_CREATURE_WIDTH  = 48;   /*!< Latimea implicita a imaginii caracterului.*/
-    public static final int DEFAULT_CREATURE_HEIGHT = 48;   /*!< Inaltimea implicita a imaginii caracterului.*/
+    public static final int DEFAULT_CREATURE_WIDTH  = 50;   /*!< Latimea implicita a imaginii caracterului.*/
+    public static final int DEFAULT_CREATURE_HEIGHT = 50;   /*!< Inaltimea implicita a imaginii caracterului.*/
 
     protected int life;     /*!< Retine viata caracterului.*/
     protected float speed;  /*!< Retine viteza de deplasare caracterului.*/
     protected float xMove;  /*!< Retine noua pozitie a caracterului pe axa X.*/
     protected float yMove;  /*!< Retine noua pozitie a caracterului pe axa Y.*/
+
+    protected final float gravity = 2f;
+    protected boolean onGround = false;
+    protected float jumpStrength = -40f;
+    protected boolean jumping = false;
+
 
     /*! \fn public Character(RefLinks refLink, float x, float y, int width, int height)
         \brief Constructor de initializare al clasei Character
@@ -36,8 +43,8 @@ public abstract class Character extends Item
             //Seteaza pe valorile implicite pentru viata, viteza si distantele de deplasare
         life    = DEFAULT_LIFE;
         speed   = DEFAULT_SPEED;
-        xMove   = 0;
-        yMove   = 0;
+        xMove   = 2;
+        yMove   = 2;
     }
 
     /*! \fn public void Move()
@@ -65,9 +72,26 @@ public abstract class Character extends Item
      */
     public void MoveY()
     {
-            ///Aduna la pozitia curenta numarul de pixeli cu care trebuie sa se deplaseze pe axa Y.
-        y += yMove;
+        yMove += gravity; // Aplică gravitația
+        onGround = false;
+
+        int tileBelow = (int)((y + height + yMove) / Tile.TILE_HEIGHT);
+        int tileCenterX = (int)((x + width / 2) / Tile.TILE_WIDTH);
+
+        if((refLink.GetMap().GetTile(tileCenterX, tileBelow) == null) || (tileBelow < refLink.GetMap().getHeight() &&
+                !refLink.GetMap().GetTile(tileCenterX, tileBelow).IsSolid())) {
+            y += yMove;
+            onGround = false;
+            System.out.println(refLink.GetMap().GetTile(tileCenterX, tileBelow));
+        } else {
+            onGround = true;
+            yMove = 0; // nu mai cade
+            // ajustează y ca să se alinieze cu tile-ul
+            y = tileBelow * Tile.TILE_HEIGHT - height;
+            jumping = false;
+        }
     }
+
 
     /*! \fn public int GetLife()
         \brief Returneaza viata caracterului.

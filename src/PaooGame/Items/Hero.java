@@ -1,6 +1,7 @@
 package PaooGame.Items;
 
 import PaooGame.Graphics.Assets;
+import PaooGame.Graphics.Camera;
 import PaooGame.RefLinks;
 
 import java.awt.*;
@@ -19,6 +20,13 @@ public class Hero extends Character
 {
     private BufferedImage image;    /*!< Referinta catre imaginea curenta a eroului.*/
 
+    private boolean facingRight = true;
+    private int animationFrame = 0;
+    private int frameCounter = 0;
+    private final int animationSpeed = 10; // număr de Update-uri între cadre
+    private Camera camera;
+
+
     /*! \fn public Hero(RefLinks refLink, float x, float y)
         \brief Constructorul de initializare al clasei Hero.
 
@@ -26,12 +34,13 @@ public class Hero extends Character
         \param x Pozitia initiala pe axa X a eroului.
         \param y Pozitia initiala pe axa Y a eroului.
      */
-    public Hero(RefLinks refLink, float x, float y)
+    public Hero(RefLinks refLink, float x, float y, Camera camera)
     {
             ///Apel al constructorului clasei de baza
         super(refLink, x,y, Character.DEFAULT_CREATURE_WIDTH, Character.DEFAULT_CREATURE_HEIGHT);
+        this.camera = camera;
             ///Seteaza imaginea de start a eroului
-        //image = Assets.heroLeft;
+        image = Assets.heroStandingRight;
             ///Stabilieste pozitia relativa si dimensiunea dreptunghiului de coliziune, starea implicita(normala)
         normalBounds.x = 16;
         normalBounds.y = 16;
@@ -56,13 +65,48 @@ public class Hero extends Character
             ///Actualizeaza pozitia
         Move();
             ///Actualizeaza imaginea
-        if(refLink.GetKeyManager().left == true)
+
+        frameCounter++;
+
+        if (!onGround) {
+
+            if (facingRight) {
+                image = Assets.heroJumpRight[animationFrame];
+                if (frameCounter >= animationSpeed) {
+                    frameCounter = 0;
+                    animationFrame = (animationFrame + 1) % Assets.heroJumpRight.length;
+                }
+            } else {
+                image = Assets.heroJumpLeft[animationFrame];
+                if (frameCounter >= animationSpeed) {
+                    frameCounter = 0;
+                    animationFrame = (animationFrame + 1) % Assets.heroJumpLeft.length;
+                }
+            }
+        } else if(xMove > 0)
         {
-            //image = Assets.heroLeft;
+            facingRight = true;
+            image = Assets.heroWalkRight[animationFrame];
+            if (frameCounter >= animationSpeed) {
+                frameCounter = 0;
+                animationFrame = (animationFrame + 1) % Assets.heroWalkRight.length;
+            }
         }
-        if(refLink.GetKeyManager().right == true) {
-            //image = Assets.heroRight;
+        else if(xMove < 0) {
+            facingRight = false;
+            image = Assets.heroWalkLeft[animationFrame];
+            if (frameCounter > animationSpeed) {
+                frameCounter = 0;
+                animationFrame = (animationFrame + 1) % Assets.heroWalkLeft.length;
+            }
         }
+        else {
+            image = facingRight ? Assets.heroStandingRight : Assets.heroStandingLeft;
+            frameCounter = 0;
+            animationFrame = 0;
+        }
+
+        System.out.println("xMove: " + xMove + " yMove: " + yMove);
     }
 
     /*! \fn private void GetInput()
@@ -74,12 +118,16 @@ public class Hero extends Character
         xMove = 0;
         yMove = 0;
             ///Verificare apasare tasta "sus"
-        if(refLink.GetKeyManager().up)
+        if(refLink.GetKeyManager().up && onGround && !jumping) // fac saritura doar daca sunt pe sol
         {
-            yMove = -speed;
+            yMove = jumpStrength;
+            jumping = true;
+            onGround = false;
+            animationFrame = 0;  // resetare animatie de saritura
+            frameCounter = 0;
         }
             ///Verificare apasare tasta "jos"
-        if(refLink.GetKeyManager().down)
+        if(refLink.GetKeyManager().down && onGround)
         {
             yMove = speed;
         }
@@ -103,10 +151,23 @@ public class Hero extends Character
     @Override
     public void Draw(Graphics g)
     {
-        g.drawImage(image, (int)x, (int)y, width, height, null);
+        g.drawImage(image,
+                (int)(x - camera.getX()),
+                (int)(y - camera.getY()),
+                width,
+                height,
+                null);
 
             ///doar pentru debug daca se doreste vizualizarea dreptunghiului de coliziune altfel se vor comenta urmatoarele doua linii
         //g.setColor(Color.blue);
         //g.fillRect((int)(x + bounds.x), (int)(y + bounds.y), bounds.width, bounds.height);
+    }
+
+    public float getX() {
+        return x;
+    }
+
+    public float getY() {
+        return y;
     }
 }

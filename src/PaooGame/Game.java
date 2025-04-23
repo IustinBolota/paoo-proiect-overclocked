@@ -113,7 +113,9 @@ public class Game implements Runnable
         /// Este construita fereastra grafica.
         wnd.BuildGameWindow();
 
-        wnd.GetCanvas().requestFocus(); // Make sure input events work
+        wnd.GetCanvas().requestFocusInWindow(); // Make sure input events work
+        System.out.println("Has focus: " + wnd.GetCanvas().hasFocus());
+
 
         // Delay buffer strategy creation until the window is visible
         // Make sure the frame is visible before creating the buffer strategy
@@ -134,7 +136,7 @@ public class Game implements Runnable
 
 
         ///Sa ataseaza ferestrei managerul de tastatura pentru a primi evenimentele furnizate de fereastra.
-        wnd.GetWndFrame().addKeyListener(keyManager);
+        wnd.GetCanvas().addKeyListener(keyManager);
 
         wnd.GetWndFrame().addMouseListener(mouseManager);
         wnd.GetWndFrame().addMouseMotionListener(mouseManager);
@@ -258,7 +260,7 @@ public class Game implements Runnable
         /// Trebuie obtinuta starea curenta pentru care urmeaza a se actualiza starea, trebuie sa fie diferita de null!
         if (State.GetState() != null)
         {
-            System.out.println("Current State: " + State.GetState().getClass().getSimpleName()); // Debug print
+            //System.out.println("Current State: " + State.GetState().getClass().getSimpleName()); // Debug print
             /// Actualizez starea curenta a jocului daca exista
             State.GetState().Update();
             /*
@@ -324,9 +326,6 @@ public class Game implements Runnable
         }
 
         bs = wnd.GetCanvas().getBufferStrategy();
-        System.out.println("Am ajuns aici 1");
-        System.out.println("g este " + g);
-        System.out.println("bs este " + bs);
 
         if (!wnd.GetCanvas().isDisplayable()) {
             System.out.println("Canvas is not displayable yet!");
@@ -337,16 +336,14 @@ public class Game implements Runnable
         g = bs.getDrawGraphics();
 
         /// Se sterge ce era
-        System.out.println("Am ajuns aici 2");
         g.clearRect(0, 0, wnd.GetWndWidth(), wnd.GetWndHeight());
 
         /// operatie de desenare
         ///Trebuie obtinuta starea curenta pentru care urmeaza a se actualiza starea, atentie trebuie sa fie diferita de null.
-        System.out.println("!!!!Starea inainte este " + State.GetState() + " !!!!");
+        //System.out.println("!!!!Starea inainte este " + State.GetState() + " !!!!");
         if(State.GetState() != null)
         {
             ///Actualizez starea curenta a jocului daca exista.
-            System.out.println("g este " + g + " inainte de apel");
             State.GetState().Draw(g);
         }
         /// end operatie de desenare

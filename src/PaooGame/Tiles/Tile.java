@@ -25,6 +25,8 @@ public class Tile
     protected BufferedImage img;                                    /*!< Imaginea aferenta tipului de dala.*/
     protected final int id;                                         /*!< Id-ul unic aferent tipului de dala.*/
 
+    protected boolean solid;
+
     /*! \fn public Tile(BufferedImage texture, int id)
         \brief Constructorul aferent clasei.
 
@@ -65,7 +67,7 @@ public class Tile
      */
     public boolean IsSolid()
     {
-        return false;
+        return solid;
     }
 
     /*! \fn public int GetId()

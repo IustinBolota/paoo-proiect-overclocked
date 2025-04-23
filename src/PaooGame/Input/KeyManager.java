@@ -46,6 +46,7 @@ public class KeyManager implements KeyListener
     {
             ///se retine in vectorul de flaguri ca o tasta a fost apasata.
         keys[e.getKeyCode()] = true;
+        System.out.println("KEY PRESSED: " + e.getKeyCode());
     }
 
     /*! \fn public void keyReleased(KeyEvent e)

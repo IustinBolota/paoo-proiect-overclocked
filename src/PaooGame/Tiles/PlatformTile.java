@@ -17,5 +17,6 @@ public class PlatformTile extends Tile
         /// Apel al constructorului clasei de baza
         super(Assets.platform, id);
         Tile.tiles[id] = this;
+        solid = true;
     }
 }

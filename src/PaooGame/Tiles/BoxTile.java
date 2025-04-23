@@ -17,5 +17,6 @@ public class BoxTile extends Tile
         /// Apel al constructorului clasei de baza
         super(Assets.box, id);
         Tile.tiles[id] = this;
+        solid = true;
     }
 }

@@ -52,8 +52,8 @@ public class Map
         g.drawImage(Assets.bg_lv1, -(int)camera.getX(), -(int)camera.getY(), refLink.GetWidth() * 2, refLink.GetHeight(), null);
         g.drawImage(Assets.buildings_lv1, -(int)camera.getX(), -(int)camera.getY(), refLink.GetWidth() * 2, refLink.GetHeight(), null);
 
-        System.out.println("Camera X: " + camera.getX() + " Y: " + camera.getY());
-        System.out.println("Camera Bounds: " + camera.getBounds().width + "x" + camera.getBounds().height);
+        //System.out.println("Camera X: " + camera.getX() + " Y: " + camera.getY());
+        //System.out.println("Camera Bounds: " + camera.getBounds().width + "x" + camera.getBounds().height);
 
         // Calculăm tile-urile vizibile pe baza poziției camerei
         int startCol = (int)(camera.getX() / Tile.TILE_WIDTH);
@@ -61,8 +61,8 @@ public class Map
         int startRow = (int)(camera.getY() / Tile.TILE_HEIGHT);
         int endRow = (int)((camera.getY() + camera.getBounds().height) / Tile.TILE_HEIGHT) + 1;
 
-        System.out.println("StartCol: "+startCol+" EndCol: "+endCol);
-        System.out.println("StartRow: "+startRow+" EndRow: "+endRow);
+        //System.out.println("StartCol: "+startCol+" EndCol: "+endCol);
+        //System.out.println("StartRow: "+startRow+" EndRow: "+endRow);
 
         for (int row = startRow; row < endRow; row++) {
             if (row < 0 || row >= tileMap.length) continue;
@@ -90,7 +90,11 @@ public class Map
      */
     public Tile GetTile(int x, int y)
     {
-        Tile t = Tile.tiles[tileMap[x][y]];
+        if (x < 0 || y < 0 || y >= tileMap.length || x >= tileMap[0].length) {
+            /// TODO
+            System.out.println("Trebuie returnat un tile gol");
+        }
+        Tile t = Tile.tiles[tileMap[y][x]];
         return t;
     }
 
