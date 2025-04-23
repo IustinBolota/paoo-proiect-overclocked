@@ -25,6 +25,10 @@ public class Assets
     public static BufferedImage[] heroWalkLeft;
     public static BufferedImage[] heroJumpLeft;
     public static BufferedImage[] heroJumpRight;
+    public static BufferedImage enemyStandingRight;
+    public static BufferedImage enemyStandingLeft;
+    public static BufferedImage[] enemyWalkRight;
+    public static BufferedImage[] enemyWalkLeft;
 
 
 
@@ -70,6 +74,16 @@ public class Assets
         for(int i = 0; i < 2; i++)
             heroJumpRight[i] = ImageLoader.LoadImage("/textures/hero/jump_right_" + i + ".png");
 
+
+        enemyWalkRight = new BufferedImage[4];
+        enemyWalkLeft = new BufferedImage[4];
+
+        enemyStandingLeft = ImageLoader.LoadImage("/textures/Enemies/hero_idle_rifle__0_left.png");
+        enemyStandingRight = ImageLoader.LoadImage("/textures/Enemies/hero_idle_rifle__0_right.png");
+        for (int i = 0; i < 4; i++)
+            enemyWalkRight[i] = ImageLoader.LoadImage("/textures/Enemies/hero_walk_rifle__" + i + "_right.png");
+        for (int i = 0; i < 4; i++)
+            enemyWalkLeft[i] = ImageLoader.LoadImage("/textures/Enemies/hero_walk_rifle__" + i + "_left.png");
 
     }
 }
