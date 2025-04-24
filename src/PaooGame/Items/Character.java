@@ -25,6 +25,7 @@ public abstract class Character extends Item
     protected boolean onGround = false;
     protected float jumpStrength = -40f;
     protected boolean jumping = false;
+    protected boolean facingRight = true;
 
 
     /*! \fn public Character(RefLinks refLink, float x, float y, int width, int height)
@@ -64,7 +65,17 @@ public abstract class Character extends Item
     public void MoveX()
     {
             ///Aduna la pozitia curenta numarul de pixeli cu care trebuie sa se deplaseze pe axa X.
-        x += xMove;
+        int tileFront = (int)((x + width + xMove) / Tile.TILE_WIDTH);
+        int tileCenterY = (int)((y + (float) height / 2) / Tile.TILE_HEIGHT);
+        if((refLink.GetMap().GetTile(tileFront, tileCenterY) == null) || (tileFront < refLink.GetMap().getWidth() &&
+                !refLink.GetMap().GetTile(tileFront, tileCenterY).IsSolid())) {
+            x += xMove;
+            System.out.println(refLink.GetMap().GetTile(tileFront, tileCenterY));
+        }
+        else {
+            xMove = 0; // nu mai poate inainta
+            x = tileFront * Tile.TILE_WIDTH - width;
+        }
     }
 
     /*! \fn public void MoveY()
@@ -76,7 +87,7 @@ public abstract class Character extends Item
         onGround = false;
 
         int tileBelow = (int)((y + height + yMove) / Tile.TILE_HEIGHT);
-        int tileCenterX = (int)((x + width / 2) / Tile.TILE_WIDTH);
+        int tileCenterX = (int)((x + (float) width / 2) / Tile.TILE_WIDTH);
 
         if((refLink.GetMap().GetTile(tileCenterX, tileBelow) == null) || (tileBelow < refLink.GetMap().getHeight() &&
                 !refLink.GetMap().GetTile(tileCenterX, tileBelow).IsSolid())) {
@@ -154,6 +165,10 @@ public abstract class Character extends Item
     public void SetYMove(float yMove)
     {
         this.yMove = yMove;
+    }
+
+    public boolean isFacingRight() {
+        return facingRight;
     }
 }
 

@@ -2,7 +2,7 @@ package PaooGame;
 
 import PaooGame.Input.KeyManager;
 import PaooGame.Input.MouseManager;
-import PaooGame.Maps.Map;
+import PaooGame.Maps.MapLvl1;
 
 import javax.swing.*;
 
@@ -14,7 +14,7 @@ import javax.swing.*;
 public class RefLinks
 {
     private Game game;          /*!< Referinta catre obiectul Game.*/
-    private Map map;            /*!< Referinta catre harta curenta.*/
+    private MapLvl1 mapLvl1;            /*!< Referinta catre harta curenta.*/
 
     /*! \fn public RefLinks(Game game)
         \brief Constructorul de initializare al clasei.
@@ -82,9 +82,9 @@ public class RefLinks
     /*! \fn public Map GetMap()
         \brief Intoarce referinta catre harta curenta.
      */
-    public Map GetMap()
+    public MapLvl1 GetMap()
     {
-        return map;
+        return mapLvl1;
     }
 
     /*! \fn public void SetMap(Map map)
@@ -92,8 +92,8 @@ public class RefLinks
 
         \param map Referinta catre harta curenta.
      */
-    public void SetMap(Map map)
+    public void SetMap(MapLvl1 mapLvl1)
     {
-        this.map = map;
+        this.mapLvl1 = mapLvl1;
     }
 }

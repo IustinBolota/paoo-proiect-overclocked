@@ -29,6 +29,7 @@ public class Assets
     public static BufferedImage enemyStandingLeft;
     public static BufferedImage[] enemyWalkRight;
     public static BufferedImage[] enemyWalkLeft;
+    public static BufferedImage rifleShot;
 
 
 
@@ -85,5 +86,6 @@ public class Assets
         for (int i = 0; i < 4; i++)
             enemyWalkLeft[i] = ImageLoader.LoadImage("/textures/Enemies/hero_walk_rifle__" + i + "_left.png");
 
+        rifleShot = ImageLoader.LoadImage("/textures/Enemies/rifle_shot.png");
     }
 }

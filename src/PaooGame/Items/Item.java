@@ -130,4 +130,8 @@ public abstract class Item
     {
         bounds = attackBounds;
     }
+
+    public Rectangle getBounds() {
+        return new Rectangle((int)(x + bounds.x), (int)(y + bounds.y), bounds.width, bounds.height);
+    }
 }

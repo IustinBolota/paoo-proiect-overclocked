@@ -11,7 +11,7 @@ import java.io.*;
 /*! \class public class Map
     \brief Implementeaza notiunea de harta a jocului.
  */
-public class Map
+public class MapLvl1
 {
     private RefLinks refLink;   /// /!< O referinte catre un obiect "shortcut", obiect ce contine o serie de referinte utile in program./
     private int width;          /// /!< Latimea hartii in numar de dale./
@@ -23,7 +23,7 @@ public class Map
 
         \param refLink O referinte catre un obiect "shortcut", obiect ce contine o serie de referinte utile in program.
      */
-    public Map(RefLinks refLink) throws IOException {
+    public MapLvl1(RefLinks refLink) throws IOException {
         /// Retine referinta "shortcut".
         this.refLink = refLink;
         MapInit("harta_nivel1.txt");
@@ -92,7 +92,7 @@ public class Map
     {
         if (x < 0 || y < 0 || y >= tileMap.length || x >= tileMap[0].length) {
             /// TODO
-            System.out.println("Trebuie returnat un tile gol");
+            return null;
         }
         Tile t = Tile.tiles[tileMap[y][x]];
         return t;

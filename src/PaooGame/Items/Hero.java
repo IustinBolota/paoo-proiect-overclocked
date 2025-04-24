@@ -20,7 +20,6 @@ public class Hero extends Character
 {
     private BufferedImage image;    /*!< Referinta catre imaginea curenta a eroului.*/
 
-    private boolean facingRight = true;
     private int animationFrame = 0;
     private int frameCounter = 0;
     private final int animationSpeed = 10; // număr de Update-uri între cadre
@@ -71,13 +70,13 @@ public class Hero extends Character
         if (!onGround) {
 
             if (facingRight) {
-                image = Assets.heroJumpRight[animationFrame];
+                image = Assets.heroJumpRight[animationFrame%Assets.heroJumpRight.length];
                 if (frameCounter >= animationSpeed) {
                     frameCounter = 0;
                     animationFrame = (animationFrame + 1) % Assets.heroJumpRight.length;
                 }
             } else {
-                image = Assets.heroJumpLeft[animationFrame];
+                image = Assets.heroJumpLeft[animationFrame%Assets.heroJumpLeft.length];
                 if (frameCounter >= animationSpeed) {
                     frameCounter = 0;
                     animationFrame = (animationFrame + 1) % Assets.heroJumpLeft.length;
@@ -160,7 +159,7 @@ public class Hero extends Character
 
             ///doar pentru debug daca se doreste vizualizarea dreptunghiului de coliziune altfel se vor comenta urmatoarele doua linii
         //g.setColor(Color.blue);
-        //g.fillRect((int)(x + bounds.x), (int)(y + bounds.y), bounds.width, bounds.height);
+        //g.fillRect((int)(x + bounds.x - camera.getX()), (int)(y + bounds.y - camera.getY()), bounds.width, bounds.height);
     }
 
     public float getX() {
