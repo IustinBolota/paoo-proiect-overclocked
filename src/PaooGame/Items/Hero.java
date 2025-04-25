@@ -3,9 +3,12 @@ package PaooGame.Items;
 import PaooGame.Graphics.Assets;
 import PaooGame.Graphics.Camera;
 import PaooGame.RefLinks;
+import PaooGame.Tiles.Tile;
 
 import java.awt.*;
 import java.awt.image.BufferedImage;
+import java.util.ArrayList;
+import java.util.List;
 
 /*! \class public class Hero extends Character
     \brief Implementeaza notiunea de erou/player (caracterul controlat de jucator).
@@ -24,6 +27,9 @@ public class Hero extends Character
     private int frameCounter = 0;
     private final int animationSpeed = 10; // număr de Update-uri între cadre
     private Camera camera;
+    private List<RifleShot> bullets = new ArrayList<>();
+    private long lastShotTime = 0;        // Timpul ultimei trageri
+    private long shotCooldown = 400;     // Cooldown de 1000ms = 1s
 
 
     /*! \fn public Hero(RefLinks refLink, float x, float y)
@@ -105,6 +111,15 @@ public class Hero extends Character
             animationFrame = 0;
         }
 
+        for(int i = 0; i<bullets.size(); i++){
+            bullets.get(i).Update();
+            if(bullets.get(i).isOutOfBounds() || !bullets.get(i).isActive()){
+                bullets.get(i).setInactive();
+                bullets.remove(bullets.get(i));
+                i--;
+            }
+        }
+
         System.out.println("xMove: " + xMove + " yMove: " + yMove);
     }
 
@@ -140,6 +155,13 @@ public class Hero extends Character
         {
             xMove = speed;
         }
+
+            /// Verificare apasare tasta "K" - shoot
+        if(refLink.GetKeyManager().k && canShootNow())
+        {
+            RifleShot bullet = new RifleShot(refLink, y + (float) Tile.TILE_WIDTH /2.5f, 24, 24, camera, this, null);
+            bullets.add(bullet);
+        }
     }
 
     /*! \fn public void Draw(Graphics g)
@@ -157,9 +179,22 @@ public class Hero extends Character
                 height,
                 null);
 
+        for(RifleShot bullet : bullets){
+            bullet.Draw(g);
+        }
+
             ///doar pentru debug daca se doreste vizualizarea dreptunghiului de coliziune altfel se vor comenta urmatoarele doua linii
         //g.setColor(Color.blue);
         //g.fillRect((int)(x + bounds.x - camera.getX()), (int)(y + bounds.y - camera.getY()), bounds.width, bounds.height);
+    }
+
+    public boolean canShootNow() {
+        long currentTime = System.currentTimeMillis();
+        if (currentTime - lastShotTime >= shotCooldown) {
+            lastShotTime = currentTime;
+            return true;
+        }
+        return false;
     }
 
     public float getX() {
