@@ -9,18 +9,38 @@ import org.w3c.dom.css.Rect;
 import java.awt.*;
 import java.awt.image.BufferedImage;
 
+/*! \class public class RifleShot extends Item
+    \brief Implementeaza notiunea de glont.
+
+    Elementele suplimentare pe care le aduce fata de clasa de baza sunt:
+        imaginea (acest atribut poate fi ridicat si in clasa de baza)
+        deplasarea
+        sursa
+        tinta
+        distanta maxima la care poate ajunge
+ */
 public class RifleShot extends Item{
     private BufferedImage image;  /*!< Referinta catre imaginea glontului.*/
     private Camera camera;
-    protected float speed;  /*!< Retine viteza de deplasare caracterului.*/
-    protected float xMove;  /*!< Retine noua pozitie a caracterului pe axa X.*/
-    private final int animationSpeed = 10; // număr de Update-uri între cadre
-    private final Character shooter;
-    private Character target;
-    private float range;
+    protected float speed;  /*!< Retine viteza de deplasare glontului.*/
+    protected float xMove;  /*!< Retine noua pozitie a glontului pe axa X.*/
+    private final int animationSpeed = 10;  /*!< Număr de Update-uri între cadre.*/
+    private final Character shooter;    /*!< Retine caracterul care a tras glontul.*/
+    private Character target;   /*!< Retine caracterul care e tinta pentru glont.*/
+    private float range;    /*!< Retine distanta maxima pe care o poate parcurge glontul.*/
 
 
+    /*! \fn public RifleShot(RefLinks refLink, float y, int width, int height, Camera camera, Character shooter, Character target)
+        \brief Constructorul de initializare al clasei RifleShot.
 
+        \param refLink Referinta catre obiectul shortcut (obiect ce retine o serie de referinte din program).
+        \param x Pozitia initiala pe axa X a glontului.
+        \param y Pozitia initiala pe axa Y a glontului.
+        \param width Latimea imaginii glontului
+        \param height Inaltimea imaginii glontului
+        \param shooter Caracterul care a tras glontul
+        \param target Caracterul care este tinta glontului
+     */
     public RifleShot(RefLinks refLink, float y, int width, int height, Camera camera, Character shooter, Character target){
         super(refLink, shooter.GetX() - (float) Tile.TILE_WIDTH / 2, y, width, height);
         if(shooter.isFacingRight()){
@@ -42,6 +62,10 @@ public class RifleShot extends Item{
         }
     }
 
+
+    /*! \fn public void Move()
+        \brief Modifica pozitia glontului
+     */
     public void Move()
     {
         ///Modifica pozitia caracterului pe axa X.
@@ -50,7 +74,7 @@ public class RifleShot extends Item{
     }
 
     /*! \fn public void MoveX()
-        \brief Modifica pozitia caracterului pe axa X.
+        \brief Modifica pozitia glontului pe axa X.
      */
     public void MoveX()
     {
@@ -69,13 +93,21 @@ public class RifleShot extends Item{
         }
     }
 
+
+    /*! \fn public void Update()
+        \brief Actualizeaza pozitia glontului
+     */
     @Override
     public void Update() {
         Move();
-        ///Actualizeaza imaginea
-
     }
 
+
+    /*! \fn public void Draw(Graphics g)
+        \brief Randeaza/deseneaza glontul in noua pozitie.
+
+        \brief g Contextul grafic in care trebuie efectuata desenarea eroului.
+     */
     @Override
     public void Draw(Graphics g)
     {
@@ -91,19 +123,28 @@ public class RifleShot extends Item{
         //g.fillRect((int)(x + bounds.x - camera.getX()), (int)(y + bounds.y - camera.getY()), bounds.width, bounds.height);
     }
 
+
+    /*! \fn public boolean hitTarget()
+        \brief Returneaza true daca glontul a atins tinta
+     */
     public boolean hitTarget(){
         Rectangle targetBounds = this.target.getBounds();
         Rectangle bulletBounds = new Rectangle((int) x, (int) y, width, height);
         return bulletBounds.intersects(targetBounds);
     }
 
+    /*! \fn public boolean isOutOfBounds()
+        \brief Verifică dacă glonțul a ieșit de pe harta sau din range
+     */
     public boolean isOutOfBounds() {
-        // Verifică dacă glonțul a ieșit de pe ecran
         return x < 0 || x > refLink.GetMap().getWidth() || y < 0 || y > refLink.GetMap().getHeight() || range <= 0;
     }
 
+
+    /*! \fn public boolean isOutOfBounds()
+        \brief Verifică dacă glonțul este activ
+     */
     public boolean isActive() {
-        // Verifică dacă glonțul este activ
         return xMove != 0;
     }
 

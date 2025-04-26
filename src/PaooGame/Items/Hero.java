@@ -27,7 +27,7 @@ public class Hero extends Character
     private int frameCounter = 0;
     private final int animationSpeed = 10; // număr de Update-uri între cadre
     private Camera camera;
-    private List<RifleShot> bullets = new ArrayList<>();
+    private List<RifleShot> bullets = new ArrayList<>(); // Gloantele pe care le-a tras eroul
     private long lastShotTime = 0;        // Timpul ultimei trageri
     private long shotCooldown = 400;     // Cooldown de 1000ms = 1s
 
@@ -188,6 +188,10 @@ public class Hero extends Character
         //g.fillRect((int)(x + bounds.x - camera.getX()), (int)(y + bounds.y - camera.getY()), bounds.width, bounds.height);
     }
 
+
+    /*! \fn public boolean canShootNow()
+        \brief Returneaza true daca eroul poate sa traga(a trecut timpul de cooldown dupa ultimul glont tras).
+     */
     public boolean canShootNow() {
         long currentTime = System.currentTimeMillis();
         if (currentTime - lastShotTime >= shotCooldown) {

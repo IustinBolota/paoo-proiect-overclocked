@@ -8,14 +8,17 @@ import PaooGame.Tiles.Tile;
 import java.awt.*;
 import java.awt.image.BufferedImage;
 
-/*! \class public class Hero extends Character
-    \brief Implementeaza notiunea de erou/player (caracterul controlat de jucator).
+/*! \class public class EnemyRifle extends Character
+    \brief Implementeaza notiunea de inamic.
 
     Elementele suplimentare pe care le aduce fata de clasa de baza sunt:
         imaginea (acest atribut poate fi ridicat si in clasa de baza)
         deplasarea
-        atacul (nu este implementat momentan)
+        atacul
         dreptunghiul de coliziune
+        limitele de deplasare
+        pozitia eroului
+        detectia eroului
  */
 public class EnemyRifle extends Character
 {
@@ -28,9 +31,6 @@ public class EnemyRifle extends Character
     private float xStart;  // limita din stanga a zonei de miscare
     private float xEnd;  //  limita din dreapta a zonei de miscare
     private boolean movingRight = false;
-    private boolean isIdle = false;
-    private int idleCounter = 0;
-    private int idleDuration = 0; // cât timp stă pe loc
     private boolean bullet = false;
 
 
@@ -44,12 +44,14 @@ public class EnemyRifle extends Character
 
 
 
-    /*! \fn public Hero(RefLinks refLink, float x, float y)
-        \brief Constructorul de initializare al clasei Hero.
+    /*! \fn public public EnemyRifle(RefLinks refLink, float x, float y, Camera camera, float heroX, float heroY)
+        \brief Constructorul de initializare al clasei EnemyRifle.
 
         \param refLink Referinta catre obiectul shortcut (obiect ce retine o serie de referinte din program).
-        \param x Pozitia initiala pe axa X a eroului.
-        \param y Pozitia initiala pe axa Y a eroului.
+        \param x Pozitia initiala pe axa X a inamicului.
+        \param y Pozitia initiala pe axa Y a inamicului.
+        \param heroX Pozitia initiala a eroului pe axa X.
+        \param heroY Pozitia initiala a eroului pe axa Y.
      */
     public EnemyRifle(RefLinks refLink, float x, float y, Camera camera, float heroX, float heroY)
     {
@@ -77,7 +79,7 @@ public class EnemyRifle extends Character
     }
 
     /*! \fn public void Update()
-        \brief Actualizeaza pozitia si imaginea eroului.
+        \brief Actualizeaza pozitia si imaginea inamicului.
      */
     @Override
     public void Update()
@@ -125,7 +127,9 @@ public class EnemyRifle extends Character
             System.out.println("xMove: " + xMove + " yMove: " + yMove);
     }
 
-
+    /*! \fn public void detectHero()
+        \brief Detecteaza daca eroul s-a apropiat la o anumita de inamic.
+     */
     private void detectHero(){
         int tileEnemyX = (int)x / Tile.TILE_WIDTH;
         int tileHeroX = (int)heroX / Tile.TILE_WIDTH;
@@ -149,15 +153,21 @@ public class EnemyRifle extends Character
         }
     }
 
+    /*! \fn public void updateHeroPosition(float heroX, float heroY)
+        \brief Actualizeaza pozitia eroului
+
+        \brief heroX Noua pozitie a eroului pe axa X
+        \brief heroY Noua pozitie a eroului pe axa Y
+     */
     public void updateHeroPosition(float heroX, float heroY) {
         this.heroX = heroX;
         this.heroY = heroY;
     }
 
     /*! \fn public void Draw(Graphics g)
-        \brief Randeaza/deseneaza eroul in noua pozitie.
+        \brief Randeaza/deseneaza inamicul in noua pozitie.
 
-        \brief g Contextul grafi in care trebuie efectuata desenarea eroului.
+        \brief g Contextul grafic in care trebuie efectuata desenarea inamicului.
      */
     @Override
     public void Draw(Graphics g)
@@ -191,6 +201,10 @@ public class EnemyRifle extends Character
         bullet = state;
     }
 
+
+    /*! \fn public boolean canShootNow()
+        \brief Returneaza true daca inamicul poate sa traga(a trecut timpul de cooldown dupa ultimul glont tras).
+     */
     public boolean canShootNow() {
         long currentTime = System.currentTimeMillis();
         if (currentTime - lastShotTime >= shotCooldown) {
