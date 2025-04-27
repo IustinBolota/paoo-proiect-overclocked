@@ -2,6 +2,7 @@ package PaooGame.Graphics;
 
 import java.awt.*;
 import java.awt.image.BufferedImage;
+import java.nio.Buffer;
 
 /*! \class public class Assets
     \brief Clasa incarca fiecare element grafic necesar jocului.
@@ -30,6 +31,8 @@ public class Assets
     public static BufferedImage[] enemyWalkRight;
     public static BufferedImage[] enemyWalkLeft;
     public static BufferedImage rifleShot;
+    public static BufferedImage[] explosionHero;
+    public static BufferedImage[] explosionEnemy;
 
 
 
@@ -87,5 +90,17 @@ public class Assets
             enemyWalkLeft[i] = ImageLoader.LoadImage("/textures/Enemies/hero_walk_rifle__" + i + "_left.png");
 
         rifleShot = ImageLoader.LoadImage("/textures/Enemies/rifle_shot.png");
+
+        SpriteSheet sheet_explosion_hero = new SpriteSheet(ImageLoader.LoadImage("/textures/hero/explosion.png"), 512, 512);
+        explosionHero = new BufferedImage[64];
+        for (int i = 0; i < 8; i++)
+            for (int j = 0; j < 8; j++)
+                explosionHero[i * 8 + j] = sheet_explosion_hero.crop(j, i);
+
+        SpriteSheet sheet_explosion_enemy = new SpriteSheet(ImageLoader.LoadImage("/textures/Enemies/explosion.png"), 512, 512);
+        explosionEnemy = new BufferedImage[64];
+        for (int i = 0; i < 8; i++)
+            for (int j = 0; j < 8; j++)
+                explosionEnemy[i * 8 + j] = sheet_explosion_enemy.crop(j, i);
     }
 }

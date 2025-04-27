@@ -3,6 +3,7 @@ package PaooGame.Items;
 import PaooGame.Graphics.Assets;
 import PaooGame.Graphics.Camera;
 import PaooGame.RefLinks;
+import PaooGame.States.PlayState;
 import PaooGame.Tiles.Tile;
 
 import java.awt.*;
@@ -30,6 +31,10 @@ public class Hero extends Character
     private List<RifleShot> bullets = new ArrayList<>(); // Gloantele pe care le-a tras eroul
     private long lastShotTime = 0;        // Timpul ultimei trageri
     private long shotCooldown = 400;     // Cooldown de 1000ms = 1s
+    private int hitsTaken = 0;
+    private boolean alive = true;
+    private boolean exploding = false;
+    private boolean removed = false;
 
 
     /*! \fn public Hero(RefLinks refLink, float x, float y)
@@ -120,7 +125,7 @@ public class Hero extends Character
             }
         }
 
-        System.out.println("xMove: " + xMove + " yMove: " + yMove);
+        //System.out.println("xMove: " + xMove + " yMove: " + yMove);
     }
 
     /*! \fn private void GetInput()
@@ -159,7 +164,9 @@ public class Hero extends Character
             /// Verificare apasare tasta "K" - shoot
         if(refLink.GetKeyManager().k && canShootNow())
         {
+            System.out.println("Eroul a impuscat");
             RifleShot bullet = new RifleShot(refLink, y + (float) Tile.TILE_WIDTH /2.5f, 24, 24, camera, this, null);
+            ((PlayState) refLink.GetGame().getPlayState()).addBullet(bullet);
             bullets.add(bullet);
         }
     }
@@ -201,6 +208,17 @@ public class Hero extends Character
         return false;
     }
 
+    public void takeHit() {
+        hitsTaken++;
+        if (hitsTaken >= 3) {
+            alive = false;
+        }
+    }
+
+    public boolean isAlive() {
+        return alive;
+    }
+
     public float getX() {
         return x;
     }
@@ -208,4 +226,21 @@ public class Hero extends Character
     public float getY() {
         return y;
     }
+
+    public boolean isExploding() {
+        return exploding;
+    }
+
+    public void setExploding(boolean exploding) {
+        this.exploding = exploding;
+    }
+
+    public boolean isRemoved() {
+        return removed;
+    }
+
+    public void setRemoved(boolean removed) {
+        this.removed = removed;
+    }
+
 }

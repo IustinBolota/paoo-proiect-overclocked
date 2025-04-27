@@ -128,6 +128,9 @@ public class RifleShot extends Item{
         \brief Returneaza true daca glontul a atins tinta
      */
     public boolean hitTarget(){
+        if (target == null)
+            return false;
+
         Rectangle targetBounds = this.target.getBounds();
         Rectangle bulletBounds = new Rectangle((int) x, (int) y, width, height);
         return bulletBounds.intersects(targetBounds);
@@ -155,4 +158,9 @@ public class RifleShot extends Item{
     public Character getShooter() {
         return shooter;
     }
+
+    public Character getTarget() {
+        return target;
+    }
+
 }

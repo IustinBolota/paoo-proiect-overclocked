@@ -32,6 +32,7 @@ public class EnemyRifle extends Character
     private float xEnd;  //  limita din dreapta a zonei de miscare
     private boolean movingRight = false;
     private boolean bullet = false;
+    private boolean exploding = false;
 
 
     private float heroX;
@@ -41,6 +42,8 @@ public class EnemyRifle extends Character
     private long lastShotTime = 0;        // Timpul ultimei trageri
     private long shotCooldown = 100;     // Cooldown de 1000ms = 1s
 
+    private int hitsTaken = 0;
+    private boolean alive = true;
 
 
 
@@ -212,5 +215,24 @@ public class EnemyRifle extends Character
             return true;
         }
         return false;
+    }
+
+    public void takeHit() {
+        hitsTaken++;
+        if (hitsTaken >= 3) {
+            alive = false;
+        }
+    }
+
+    public boolean isAlive() {
+        return alive;
+    }
+
+    public boolean isExploding() {
+        return exploding;
+    }
+
+    public void setExploding(boolean exploding) {
+        this.exploding = exploding;
     }
 }
