@@ -40,7 +40,7 @@ public class EnemyRifle extends Character
     private boolean detectHero = false;
 
     private long lastShotTime = 0;        // Timpul ultimei trageri
-    private long shotCooldown = 100;     // Cooldown de 1000ms = 1s
+    private long shotCooldown = 500;     // Cooldown de 1000ms = 1s
 
     private int hitsTaken = 0;
     private boolean alive = true;

@@ -62,18 +62,21 @@ public abstract class Character extends Item
     /*! \fn public void MoveX()
         \brief Modifica pozitia caracterului pe axa X.
      */
-    public void MoveX()
-    {
-            ///Aduna la pozitia curenta numarul de pixeli cu care trebuie sa se deplaseze pe axa X.
+    public void MoveX() {
+        // Calculează noua poziție a caracterului pe axa X
         int tileFront = (int)((x + width + xMove) / Tile.TILE_WIDTH);
         int tileCenterY = (int)((y + (float) height / 2) / Tile.TILE_HEIGHT);
-        if((refLink.GetMap().GetTile(tileFront, tileCenterY) == null) || (tileFront < refLink.GetMap().getWidth() &&
-                !refLink.GetMap().GetTile(tileFront, tileCenterY).IsSolid())) {
-            x += xMove;
-            System.out.println(refLink.GetMap().GetTile(tileFront, tileCenterY));
-        }
-        else {
-            xMove = 0; // nu mai poate inainta
+
+        // Verifică dacă tile-ul din fața caracterului este valid și dacă nu este solid
+        Tile tileInFront = refLink.GetMap().GetTile(tileFront, tileCenterY);
+
+        if (tileInFront == null || !tileInFront.IsSolid()) {
+            // Verifică dacă nu depășești marginea dreaptă a hărții
+            if (x + xMove >= 0 && x + xMove + width <= refLink.GetMap().getWidth()) {
+                x += xMove;
+            }
+        } else {
+            xMove = 0; // Oprește caracterul dacă întâlnește un tile solid
             x = tileFront * Tile.TILE_WIDTH - width;
         }
     }

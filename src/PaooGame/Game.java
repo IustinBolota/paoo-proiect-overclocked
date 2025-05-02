@@ -137,6 +137,8 @@ public class Game implements Runnable
 
         ///Sa ataseaza ferestrei managerul de tastatura pentru a primi evenimentele furnizate de fereastra.
         wnd.GetCanvas().addKeyListener(keyManager);
+        wnd.GetCanvas().addMouseListener(mouseManager);
+        wnd.GetCanvas().addMouseMotionListener(mouseManager);
 
         wnd.GetWndFrame().addMouseListener(mouseManager);
         wnd.GetWndFrame().addMouseMotionListener(mouseManager);
@@ -296,7 +298,7 @@ public class Game implements Runnable
                 e.printStackTrace();
             }
         }
-        if (bs == null) return;
+        //if (bs == null) return;
 
 
         /// se incheie solutia proasta

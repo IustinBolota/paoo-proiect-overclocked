@@ -32,6 +32,7 @@ public class Hero extends Character
     private long lastShotTime = 0;        // Timpul ultimei trageri
     private long shotCooldown = 400;     // Cooldown de 1000ms = 1s
     private int hitsTaken = 0;
+    private int maxHits = 9;
     private boolean alive = true;
     private boolean exploding = false;
     private boolean removed = false;
@@ -125,6 +126,16 @@ public class Hero extends Character
             }
         }
 
+        // limitare pe axa X
+        int mapWidthPixels = refLink.GetMap().getWidth() * Tile.TILE_WIDTH;
+        float maxX = mapWidthPixels - this.width;
+
+        if (x < 0) {
+            x = 0;
+        } else if (x > maxX) {
+            x = maxX;
+        }
+
         //System.out.println("xMove: " + xMove + " yMove: " + yMove);
     }
 
@@ -210,13 +221,17 @@ public class Hero extends Character
 
     public void takeHit() {
         hitsTaken++;
-        if (hitsTaken >= 3) {
+        if (hitsTaken >= maxHits) {
             alive = false;
         }
     }
 
     public boolean isAlive() {
         return alive;
+    }
+
+    public void setAlive(boolean alive) {
+        this.alive = alive;
     }
 
     public float getX() {
@@ -241,6 +256,10 @@ public class Hero extends Character
 
     public void setRemoved(boolean removed) {
         this.removed = removed;
+    }
+
+    public int getHitsTaken() {
+        return hitsTaken;
     }
 
 }

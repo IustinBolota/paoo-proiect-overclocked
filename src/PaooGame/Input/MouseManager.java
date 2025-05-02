@@ -1,9 +1,13 @@
 package PaooGame.Input;
 
+import PaooGame.States.PlayState;
+import PaooGame.States.State;
+
 import java.awt.*;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
 import java.awt.event.MouseMotionListener;
+import java.io.IOException;
 
 public class MouseManager implements MouseListener, MouseMotionListener {
 
@@ -27,6 +31,14 @@ public class MouseManager implements MouseListener, MouseMotionListener {
     public void mousePressed(MouseEvent e) {
         if (e.getButton() == MouseEvent.BUTTON1)
             leftPressed = true;
+        if (State.GetState() instanceof PlayState) {
+            try {
+                ((PlayState)State.GetState()).onMouseClick(mousePosition.x, mousePosition.y);
+            } catch (IOException ex) {
+                throw new RuntimeException(ex);
+            }
+        }
+
     }
 
     @Override

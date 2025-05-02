@@ -15,6 +15,7 @@ public class RefLinks
 {
     private Game game;          /*!< Referinta catre obiectul Game.*/
     private MapLvl1 mapLvl1;            /*!< Referinta catre harta curenta.*/
+    private MouseManager mouseManager;
 
     /*! \fn public RefLinks(Game game)
         \brief Constructorul de initializare al clasei.

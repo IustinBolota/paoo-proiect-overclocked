@@ -33,6 +33,9 @@ public class Assets
     public static BufferedImage rifleShot;
     public static BufferedImage[] explosionHero;
     public static BufferedImage[] explosionEnemy;
+    public static BufferedImage popup;
+    public static BufferedImage buttonPopup;
+    public static BufferedImage[] hearts;
 
 
 
@@ -102,5 +105,16 @@ public class Assets
         for (int i = 0; i < 8; i++)
             for (int j = 0; j < 8; j++)
                 explosionEnemy[i * 8 + j] = sheet_explosion_enemy.crop(j, i);
+
+        popup = ImageLoader.LoadImage("/textures/popup.png");
+        buttonPopup = ImageLoader.LoadImage("/textures/popup_button.png");
+
+        hearts = new BufferedImage[4];
+        SpriteSheet sheet_hearts = new SpriteSheet(ImageLoader.LoadImage("/textures/hero/hearts.png"), 17, 17);
+        hearts[0] = sheet_hearts.crop(0, 0);
+        hearts[1] = sheet_hearts.crop(1, 0);
+        hearts[2] = sheet_hearts.crop(3, 0);
+        hearts[3] = sheet_hearts.crop(4, 0);
+
     }
 }
