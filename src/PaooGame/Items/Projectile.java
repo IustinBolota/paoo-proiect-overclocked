@@ -67,4 +67,8 @@ public class Projectile extends Item{
     }
 
     public boolean isActive(){return (yMove!=0);}
+
+    public Character getShooter(){
+        return shooter;
+    }
 }

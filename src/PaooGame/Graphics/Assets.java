@@ -42,6 +42,8 @@ public class Assets
     public static BufferedImage asteroid;
     public static BufferedImage[] asteroidExplosion;
     public static BufferedImage[] damagedRocket;
+    public static BufferedImage enemyRocket;
+    public static BufferedImage[] enemyRocketDestruction;
 
 
 
@@ -143,5 +145,13 @@ public class Assets
         damagedRocket[0] = ImageLoader.LoadImage("/textures/HeroRocket/Main Ship - Base - Slight damage.png");
         damagedRocket[1] = ImageLoader.LoadImage("/textures/HeroRocket/Main Ship - Base - Damaged.png");
         damagedRocket[2] = ImageLoader.LoadImage("/textures/HeroRocket/Main Ship - Base - Very damaged.png");
+
+        enemyRocket = ImageLoader.LoadImage("/textures/EnemyRocket/Nairan - Fighter - Base.png");
+
+        enemyRocketDestruction = new BufferedImage[16];
+        SpriteSheet destruction_sheet = new SpriteSheet(ImageLoader.LoadImage("/textures/EnemyRocket/Nairan - Fighter -  Destruction.png"), 64, 64);
+        for(int i=0; i<16; i++){
+            enemyRocketDestruction[i] = destruction_sheet.crop(i, 0);
+        }
     }
 }

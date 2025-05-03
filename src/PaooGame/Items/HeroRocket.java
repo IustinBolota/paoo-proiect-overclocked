@@ -3,7 +3,6 @@ package PaooGame.Items;
 import PaooGame.Graphics.Assets;
 import PaooGame.Graphics.Camera;
 import PaooGame.RefLinks;
-import PaooGame.States.PlayStateLvl1;
 import PaooGame.States.PlayStateLvl2;
 import PaooGame.Tiles.Tile;
 
@@ -25,7 +24,7 @@ public class HeroRocket extends Character{
     private long lastShotTime = 0;        // Timpul ultimei trageri
     private long shotCooldown = 400;     // Cooldown de 1000ms = 1s
     private int hitsTaken = 0;
-    private int maxHits = 10;
+    private int maxHits = 20;
     private boolean alive = true;
     private boolean exploding = false;
     private boolean removed = false;
@@ -132,13 +131,13 @@ public class HeroRocket extends Character{
         if (hitsTaken >= maxHits) {
             alive = false;
         }
-        if (hitsTaken == 3){
+        if (hitsTaken == 5){
             image = Assets.damagedRocket[0];
         }
-        if (hitsTaken == 6){
+        if (hitsTaken == 10){
             image = Assets.damagedRocket[1];
         }
-        if (hitsTaken == 9){
+        if (hitsTaken == 15){
             image = Assets.damagedRocket[2];
         }
     }

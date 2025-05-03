@@ -40,8 +40,8 @@ public class Asteroid extends Item{
         ///Stabilieste pozitia relativa si dimensiunea dreptunghiului de coliziune, starea implicita(normala)
         normalBounds.x = 16;
         normalBounds.y = 16;
-        normalBounds.width = 64;
-        normalBounds.height = 64;
+        normalBounds.width = 32;
+        normalBounds.height = 32;
 
         ///Stabilieste pozitia relativa si dimensiunea dreptunghiului de coliziune, starea de atac
         attackBounds.x = 10;
@@ -104,5 +104,9 @@ public class Asteroid extends Item{
 
     public void setExploding(boolean exploding) {
         this.exploding = exploding;
+    }
+
+    public void setAlive(boolean value){
+        alive = value;
     }
 }
