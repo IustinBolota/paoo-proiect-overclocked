@@ -2,7 +2,10 @@ package PaooGame.States;
 
 import PaooGame.RefLinks;
 
+import javax.sound.sampled.LineUnavailableException;
+import javax.sound.sampled.UnsupportedAudioFileException;
 import java.awt.*;
+import java.io.IOException;
 
 /*! \class State
     \brief Implementeaza notiunea abstracta de stare a jocului/programului.
@@ -50,7 +53,7 @@ public abstract class State
     }
 
     ///Metoda abstracta destinata actualizarii starii curente
-    public abstract void Update();
+    public abstract void Update() throws UnsupportedAudioFileException, LineUnavailableException, IOException;
     ///Metoda abstracta destinata desenarii starii curente
     public abstract void Draw(Graphics g);
 }

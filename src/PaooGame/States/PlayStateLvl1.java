@@ -13,17 +13,16 @@ import PaooGame.Tiles.Tile;
 import PaooGame.UI.GameOverPopup;
 import PaooGame.UI.HealthHeart;
 
+import javax.sound.sampled.LineUnavailableException;
+import javax.sound.sampled.UnsupportedAudioFileException;
 import java.awt.*;
-import java.awt.event.MouseEvent;
-import java.awt.image.BufferedImage;
 import java.io.IOException;
-import java.security.cert.CertificateFactory;
 import java.util.ArrayList;
 
-/*! \class public class PlayState extends State
+/*! \class public class PlayStateLvl1 extends State
     \brief Implementeaza/controleaza jocul.
  */
-public class PlayState extends State
+public class PlayStateLvl1 extends State
 {
     private Hero hero;  /*!< Referinta catre obiectul animat erou (controlat de utilizator).*/
     private MapLvl1 mapLvl1;    /*!< Referinta catre harta curenta.*/
@@ -40,12 +39,12 @@ public class PlayState extends State
 
     private HealthHeart healthBar;
 
-    /*! \fn public PlayState(RefLinks refLink)
+    /*! \fn public PlayStateLvl1(RefLinks refLink)
         \brief Constructorul de initializare al clasei
 
         \param refLink O referinta catre un obiect "shortcut", obiect ce contine o serie de referinte utile in program.
      */
-    public PlayState(RefLinks refLink) throws IOException {
+    public PlayStateLvl1(RefLinks refLink) throws IOException {
         ///Apel al constructorului clasei de baza
         super(refLink);
         ///Construieste harta jocului
@@ -72,13 +71,16 @@ public class PlayState extends State
         \brief Actualizeaza starea curenta a jocului.
      */
     @Override
-    public void Update()
-    {
+    public void Update() throws UnsupportedAudioFileException, LineUnavailableException, IOException {
         if (!paused) {
-            System.out.println("PlayState is updating!");
+            System.out.println("PlayStateLvl1 is updating!");
             refLink.GetKeyManager().Update(); // actualizeaza starea tastelor
             mapLvl1.Update();
             hero.Update();
+            if(hero.getTileinFront() == 3 || hero.getTileinFront() == 5) {
+                State.SetState(new PlayStateLvl2(refLink));
+                return;
+            }
             for (EnemyRifle enemy : enemies_r) {
                 enemy.Update();
                 enemy.updateHeroPosition(hero.getX(), hero.getY());
@@ -196,7 +198,7 @@ public class PlayState extends State
     public void Draw(Graphics g)
     {
         g.clearRect(0, 0, refLink.GetWidth(), refLink.GetHeight()); // curata ecranul
-        System.out.println("PlayState is drawing!");
+        System.out.println("PlayStateLvl1 is drawing!");
         mapLvl1.MapDraw(g, camera);
         healthBar.Draw(g);
 
@@ -236,7 +238,7 @@ public class PlayState extends State
                     break;
                 case RESTART:
                     gameOverPopup.setActive(false);
-                    State.SetState(new PlayState(refLink));
+                    State.SetState(new PlayStateLvl1(refLink));
                     break;
                 default:
                     break;

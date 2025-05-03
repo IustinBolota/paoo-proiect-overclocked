@@ -2,7 +2,10 @@ package PaooGame.Items;
 
 import PaooGame.RefLinks;
 
+import javax.sound.sampled.LineUnavailableException;
+import javax.sound.sampled.UnsupportedAudioFileException;
 import java.awt.*;
+import java.io.IOException;
 
 
 /*! \class Item
@@ -47,7 +50,7 @@ public abstract class Item
     }
 
         ///Metoda abstracta destinata actualizarii starii curente
-    public abstract void Update();
+    public abstract void Update() throws UnsupportedAudioFileException, LineUnavailableException, IOException;
         ///Metoda abstracta destinata desenarii starii curente
     public abstract void Draw(Graphics g);
 

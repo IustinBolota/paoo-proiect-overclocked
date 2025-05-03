@@ -36,6 +36,12 @@ public class Assets
     public static BufferedImage popup;
     public static BufferedImage buttonPopup;
     public static BufferedImage[] hearts;
+    public static BufferedImage heroRocket;
+    public static BufferedImage bg_lvl2;
+    public static BufferedImage[] projectiles_up;
+    public static BufferedImage asteroid;
+    public static BufferedImage[] asteroidExplosion;
+    public static BufferedImage[] damagedRocket;
 
 
 
@@ -116,5 +122,26 @@ public class Assets
         hearts[2] = sheet_hearts.crop(3, 0);
         hearts[3] = sheet_hearts.crop(4, 0);
 
+        heroRocket = ImageLoader.LoadImage("/textures/HeroRocket/Main Ship - Base - Full health.png");
+        bg_lvl2 = ImageLoader.LoadImage("/textures/background_lvl2.png");
+
+        projectiles_up = new BufferedImage[3];
+        SpriteSheet sheet_projectiles_up = new SpriteSheet(ImageLoader.LoadImage("/textures/HeroRocket/Main ship weapon - Projectile - Rocket_up.png"), 32, 32);
+        projectiles_up[0] = sheet_projectiles_up.crop(0,0);
+        projectiles_up[1] = sheet_projectiles_up.crop(1,0);
+        projectiles_up[2] = sheet_projectiles_up.crop(2,0);
+
+        asteroid = ImageLoader.LoadImage("/textures/Asteroid 01 - Base.png");
+
+        asteroidExplosion = new BufferedImage[7];
+        SpriteSheet ast_explosion_sheet = new SpriteSheet(ImageLoader.LoadImage("/textures/Asteroid 01 - Explode.png"), 96, 96);
+        for(int i=0; i<7; i++){
+            asteroidExplosion[i] = ast_explosion_sheet.crop(i,0);
+        }
+
+        damagedRocket = new BufferedImage[3];
+        damagedRocket[0] = ImageLoader.LoadImage("/textures/HeroRocket/Main Ship - Base - Slight damage.png");
+        damagedRocket[1] = ImageLoader.LoadImage("/textures/HeroRocket/Main Ship - Base - Damaged.png");
+        damagedRocket[2] = ImageLoader.LoadImage("/textures/HeroRocket/Main Ship - Base - Very damaged.png");
     }
 }

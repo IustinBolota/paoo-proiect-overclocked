@@ -3,11 +3,14 @@ package PaooGame.Items;
 import PaooGame.Graphics.Assets;
 import PaooGame.Graphics.Camera;
 import PaooGame.RefLinks;
-import PaooGame.States.PlayState;
+import PaooGame.States.PlayStateLvl1;
 import PaooGame.Tiles.Tile;
 
+import javax.sound.sampled.LineUnavailableException;
+import javax.sound.sampled.UnsupportedAudioFileException;
 import java.awt.*;
 import java.awt.image.BufferedImage;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -63,14 +66,14 @@ public class Hero extends Character
         attackBounds.y = 10;
         attackBounds.width = 38;
         attackBounds.height = 38;
+        bullets = new ArrayList<>();
     }
 
     /*! \fn public void Update()
         \brief Actualizeaza pozitia si imaginea eroului.
      */
     @Override
-    public void Update()
-    {
+    public void Update() throws UnsupportedAudioFileException, LineUnavailableException, IOException {
             ///Verifica daca a fost apasata o tasta
         GetInput();
             ///Actualizeaza pozitia
@@ -142,8 +145,7 @@ public class Hero extends Character
     /*! \fn private void GetInput()
         \brief Verifica daca a fost apasata o tasta din cele stabilite pentru controlul eroului.
      */
-    private void GetInput()
-    {
+    private void GetInput() throws UnsupportedAudioFileException, LineUnavailableException, IOException {
             ///Implicit eroul nu trebuie sa se deplaseze daca nu este apasata o tasta
         xMove = 0;
         yMove = 0;
@@ -177,7 +179,7 @@ public class Hero extends Character
         {
             System.out.println("Eroul a impuscat");
             RifleShot bullet = new RifleShot(refLink, y + (float) Tile.TILE_WIDTH /2.5f, 24, 24, camera, this, null);
-            ((PlayState) refLink.GetGame().getPlayState()).addBullet(bullet);
+            ((PlayStateLvl1) refLink.GetGame().getPlayState()).addBullet(bullet);
             bullets.add(bullet);
         }
     }

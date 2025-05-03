@@ -6,8 +6,11 @@ import PaooGame.RefLinks;
 import PaooGame.Tiles.Tile;
 import org.w3c.dom.css.Rect;
 
+import javax.sound.sampled.*;
 import java.awt.*;
 import java.awt.image.BufferedImage;
+import java.io.File;
+import java.io.IOException;
 
 /*! \class public class RifleShot extends Item
     \brief Implementeaza notiunea de glont.
@@ -28,6 +31,8 @@ public class RifleShot extends Item{
     private final Character shooter;    /*!< Retine caracterul care a tras glontul.*/
     private Character target;   /*!< Retine caracterul care e tinta pentru glont.*/
     private float range;    /*!< Retine distanta maxima pe care o poate parcurge glontul.*/
+    private AudioInputStream audio_stream = AudioSystem.getAudioInputStream(new File("res/sounds/gun_sound_effect.wav"));
+    private Clip audio_effect = AudioSystem.getClip();
 
 
     /*! \fn public RifleShot(RefLinks refLink, float y, int width, int height, Camera camera, Character shooter, Character target)
@@ -41,7 +46,7 @@ public class RifleShot extends Item{
         \param shooter Caracterul care a tras glontul
         \param target Caracterul care este tinta glontului
      */
-    public RifleShot(RefLinks refLink, float y, int width, int height, Camera camera, Character shooter, Character target){
+    public RifleShot(RefLinks refLink, float y, int width, int height, Camera camera, Character shooter, Character target) throws UnsupportedAudioFileException, IOException, LineUnavailableException {
         super(refLink, shooter.GetX() - (float) Tile.TILE_WIDTH / 2, y, width, height);
         if(shooter.isFacingRight()){
             this.x = shooter.GetX() + (float) Tile.TILE_WIDTH;
@@ -60,6 +65,9 @@ public class RifleShot extends Item{
             System.out.println("Shooter facing left");
             this.xMove = -speed;
         }
+
+        audio_effect.open(audio_stream);
+        audio_effect.start();
     }
 
 

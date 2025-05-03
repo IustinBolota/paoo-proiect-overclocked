@@ -173,5 +173,18 @@ public abstract class Character extends Item
     public boolean isFacingRight() {
         return facingRight;
     }
+
+    public int getTileinFront(){
+        // Calculează noua poziție a caracterului pe axa X
+        int tileFront = (int)((x + width + xMove) / Tile.TILE_WIDTH);
+        int tileCenterY = (int)((y + (float) height / 2) / Tile.TILE_HEIGHT);
+
+        // Verifică dacă tile-ul din fața caracterului este valid și dacă nu este solid
+        Tile tileInFront = refLink.GetMap().GetTile(tileFront, tileCenterY);
+
+        if(tileInFront != null)
+            return tileInFront.GetId();
+        return 0;
+    }
 }
 

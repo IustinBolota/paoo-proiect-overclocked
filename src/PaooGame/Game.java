@@ -7,6 +7,8 @@ import PaooGame.Input.MouseManager;
 import PaooGame.States.*;
 import PaooGame.Tiles.Tile;
 
+import javax.sound.sampled.LineUnavailableException;
+import javax.sound.sampled.UnsupportedAudioFileException;
 import javax.swing.*;
 import java.awt.*;
 import java.awt.image.BufferStrategy;
@@ -148,7 +150,7 @@ public class Game implements Runnable
         refLink = new RefLinks(this);
         ///Definirea starilor programului
         menuState       = new MenuState(refLink);
-        playState       = new PlayState(refLink);
+        playState       = new PlayStateLvl1(refLink);
         settingsState   = new SettingsState(refLink);
         aboutState      = new AboutState(refLink);
         ///Seteaza starea implicita cu care va fi lansat programul in executie
@@ -186,7 +188,15 @@ public class Game implements Runnable
             if((curentTime - oldTime) > timeFrame)
             {
                 /// Actualizeaza pozitiile elementelor
-                Update();
+                try {
+                    Update();
+                } catch (UnsupportedAudioFileException e) {
+                    throw new RuntimeException(e);
+                } catch (LineUnavailableException e) {
+                    throw new RuntimeException(e);
+                } catch (IOException e) {
+                    throw new RuntimeException(e);
+                }
                 /// Deseneaza elementele grafica in fereastra.
                 Draw();
                 oldTime = curentTime;
@@ -255,8 +265,7 @@ public class Game implements Runnable
 
         Metoda este declarata privat deoarece trebuie apelata doar in metoda run()
      */
-    private void Update()
-    {
+    private void Update() throws UnsupportedAudioFileException, LineUnavailableException, IOException {
         /// Determina starea tastelor
         keyManager.Update();
         /// Trebuie obtinuta starea curenta pentru care urmeaza a se actualiza starea, trebuie sa fie diferita de null!
@@ -398,5 +407,13 @@ public class Game implements Runnable
 
     public Component GetCanvas() {
         return wnd.GetCanvas();
+    }
+
+    public State getCurrentState(){
+        return State.GetState();
+    }
+
+    public void setPlayState(State playState) {
+        this.playState = playState;
     }
 }
