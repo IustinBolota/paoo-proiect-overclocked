@@ -23,7 +23,7 @@ public class HeroRocket extends Character{
     private Camera camera;
     private long lastShotTime = 0;        // Timpul ultimei trageri
     private long shotCooldown = 400;     // Cooldown de 1000ms = 1s
-    private int hitsTaken = 0;
+    //private int hitsTaken = 0;
     private int maxHits = 20;
     private boolean alive = true;
     private boolean exploding = false;

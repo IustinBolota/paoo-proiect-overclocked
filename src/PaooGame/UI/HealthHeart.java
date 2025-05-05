@@ -1,24 +1,26 @@
 package PaooGame.UI;
 
 import PaooGame.Graphics.Assets;
+import PaooGame.Items.Character;
 import PaooGame.Items.Hero;
 
 import java.awt.*;
 
 public class HealthHeart {
     private Hero hero;
+    private Character character;
     private int heartsCount = 3; // numarul de inimi
     private int hitsPerHeart = 3; // cate hituri distrug o inima
 
     private int x = 20, y = 20; // pozitia pe ecran
     private int heartWidth = 32, heartHeight = 32;
 
-    public HealthHeart(Hero hero) {
-        this.hero = hero;
+    public HealthHeart(Character character) {
+        this.character = character;
     }
 
     public void Draw(Graphics g) {
-        int hitsTaken = hero.getHitsTaken();
+        int hitsTaken = character.getHitsTaken();
         for (int i = 0; i < heartsCount; i++) {
             int heartX = x + i * (heartWidth + 5);
 

@@ -34,9 +34,7 @@ public class Hero extends Character
     private List<RifleShot> bullets = new ArrayList<>(); // Gloantele pe care le-a tras eroul
     private long lastShotTime = 0;        // Timpul ultimei trageri
     private long shotCooldown = 400;     // Cooldown de 1000ms = 1s
-    private int hitsTaken = 0;
-    private int maxHits = 9;
-    private boolean alive = true;
+    //private boolean alive = true;
     private boolean exploding = false;
     private boolean removed = false;
 
@@ -221,21 +219,6 @@ public class Hero extends Character
         return false;
     }
 
-    public void takeHit() {
-        hitsTaken++;
-        if (hitsTaken >= maxHits) {
-            alive = false;
-        }
-    }
-
-    public boolean isAlive() {
-        return alive;
-    }
-
-    public void setAlive(boolean alive) {
-        this.alive = alive;
-    }
-
     public float getX() {
         return x;
     }
@@ -260,8 +243,6 @@ public class Hero extends Character
         this.removed = removed;
     }
 
-    public int getHitsTaken() {
-        return hitsTaken;
-    }
+
 
 }

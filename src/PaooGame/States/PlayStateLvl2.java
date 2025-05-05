@@ -4,6 +4,7 @@ import PaooGame.Graphics.Assets;
 import PaooGame.Graphics.Camera;
 import PaooGame.Items.*;
 import PaooGame.RefLinks;
+import PaooGame.UI.HealthHeart;
 import PaooGame.UI.GameOverPopup;
 
 import javax.sound.sampled.LineUnavailableException;
@@ -27,6 +28,8 @@ public class PlayStateLvl2 extends State{
     private long lastSpawnTimeEnemies = 0;
     private long spawnCooldownEnemies = 2000; // în milisecunde
 
+    private HealthHeart healthBar;
+
     private GameOverPopup gameOverPopup;
 
     private boolean paused = false;
@@ -41,6 +44,8 @@ public class PlayStateLvl2 extends State{
         asteroids = new ArrayList<Asteroid>();
         asteroid_explosions = new ArrayList<Explosion>();
         enemies = new ArrayList<EnemyRocket>();
+
+        healthBar = new HealthHeart(heroRocket);
         enemies_destructions = new ArrayList<Explosion>();
         gameOverPopup = new GameOverPopup(refLink);
     }
@@ -200,6 +205,9 @@ public class PlayStateLvl2 extends State{
         if(heroRocket.isExploding()){
             heroExplosion.Draw(g);
         }
+
+        // Deseneaza healthbar-ul
+        healthBar.Draw(g);
 
         for (Asteroid asteroid : asteroids) {
             asteroid.Draw(g);

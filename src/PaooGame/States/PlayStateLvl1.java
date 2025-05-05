@@ -1,6 +1,7 @@
 package PaooGame.States;
 
 
+import PaooGame.Game;
 import PaooGame.Graphics.Assets;
 import PaooGame.Graphics.Camera;
 import PaooGame.Items.EnemyRifle;
@@ -245,6 +246,7 @@ public class PlayStateLvl1 extends State
     public void onMouseClick(int x, int y) throws IOException {
         if (gameOverPopup.isActive()) {
             GameOverPopup.ButtonType type = gameOverPopup.checkClick(x, y);
+            refLink.GetGame().getBs().dispose();
             switch (type) {
                 case MENU:
                     gameOverPopup.setActive(false);

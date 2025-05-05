@@ -13,6 +13,7 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.image.BufferStrategy;
 import java.io.IOException;
+import java.nio.Buffer;
 
 
 /*! \class Game
@@ -65,6 +66,11 @@ public class Game implements Runnable
     /// [ Ecran ] <---- * Front Buffer *  <------ * Middle Buffer * <----- * Back Buffer * <---- Draw()
     ///                 *              *          *               *        *             *
     ///                 ****************          *****************        ***************
+
+
+    public BufferStrategy getBs() {
+        return bs;
+    }
 
     private Graphics        g;          /*!< Referinta catre un context grafic.*/
 
@@ -359,6 +365,7 @@ public class Game implements Runnable
         }
         /// end operatie de desenare
 
+        bs = wnd.GetCanvas().getBufferStrategy();
         /// Se afiseaza pe ecran
         bs.show();
 

@@ -1,5 +1,6 @@
 package PaooGame.Items;
 
+import PaooGame.Graphics.Assets;
 import PaooGame.RefLinks;
 import PaooGame.Tiles.Tile;
 
@@ -27,6 +28,10 @@ public abstract class Character extends Item
     protected boolean jumping = false;
     protected boolean facingRight = true;
     protected boolean canMove = true;
+
+    protected int hitsTaken = 0;
+    protected int maxHits = 9;
+    protected boolean alive = true;
 
 
     /*! \fn public Character(RefLinks refLink, float x, float y, int width, int height)
@@ -65,19 +70,35 @@ public abstract class Character extends Item
      */
     public void MoveX() {
         // Calculează noua poziție a caracterului pe axa X
-        int tileFront = (int)((x + width + xMove) / Tile.TILE_WIDTH);
         int tileCenterY = (int)((y + (float) height / 2) / Tile.TILE_HEIGHT);
-        // Verifică dacă tile-ul din fața caracterului este valid și dacă nu este solid
-        Tile tileInFront = refLink.GetMap().GetTile(tileFront, tileCenterY);
 
-        if ((tileInFront == null || !tileInFront.IsSolid()) && canMove) {
-            // Verifică dacă nu depășești marginea dreaptă a hărții
-            if (x + xMove >= 0 && x + xMove + width <= refLink.GetMap().getWidth()) {
-                x += xMove;
+        if (xMove > 0) { // se misca spre dreapta
+            int tileFront = (int)((x + width + xMove) / Tile.TILE_WIDTH);
+            Tile tileInFront = refLink.GetMap().GetTile(tileFront, tileCenterY);
+
+            // tile-ul din fața caracterului este valid și dacă nu este solid
+            if (tileInFront == null || !tileInFront.IsSolid() && canMove) {
+                // Verifică dacă nu depaseste marginea dreaptă a hartii
+                if (x + xMove >= 0 && x + xMove + width <= refLink.GetMap().getWidth()) {
+                    x += xMove;
+                }
+            } else {
+                xMove = 0; // Oprește caracterul dacă întâlnește un tile solid
+                x = tileFront * Tile.TILE_WIDTH - width;
             }
-        } else {
-            xMove = 0; // Oprește caracterul dacă întâlnește un tile solid
-            x = tileFront * Tile.TILE_WIDTH - width;
+        } else if (xMove < 0) { // se misca spre stanga
+            int tileBack = (int)((x + xMove) / Tile.TILE_WIDTH);
+            Tile tileInBack = refLink.GetMap().GetTile(tileBack, tileCenterY);
+
+            // tile-ul din spatele caracterului este valid și dacă nu este solid
+            if (tileInBack == null || !tileInBack.IsSolid() && canMove) {
+                if (x + xMove >= 0 && x + xMove + width <= refLink.GetMap().getWidth()) {
+                    x += xMove;
+                }
+            } else {
+                xMove = 0; // Oprește caracterul dacă întâlnește un tile solid
+                x = (tileBack + 1) * Tile.TILE_WIDTH; // ajustare sa fie fix langa perete
+            }
         }
     }
 
@@ -185,6 +206,25 @@ public abstract class Character extends Item
         if(tileInFront != null)
             return tileInFront.GetId();
         return 0;
+    }
+
+    public void takeHit() {
+        hitsTaken++;
+        if (hitsTaken >= maxHits) {
+            alive = false;
+        }
+    }
+
+    public int getHitsTaken() {
+        return hitsTaken;
+    }
+
+    public boolean isAlive() {
+        return alive;
+    }
+
+    public void setAlive(boolean alive) {
+        this.alive = alive;
     }
 
     public void setCanMove(boolean value){
