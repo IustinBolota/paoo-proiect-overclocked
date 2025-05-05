@@ -129,6 +129,20 @@ public class PlayStateLvl1 extends State
 
 
             }
+
+            for(EnemyRifle enemy : enemies_r){
+                if(hero.isFacingRight() && hero.getBounds().intersects(enemy.getBounds())){
+                    hero.setCanMove(false);
+                    break;
+                }
+                else if(!hero.isFacingRight() && hero.getBounds().intersects(enemy.getBounds())){
+                    hero.setCanMove(false);
+                    break;
+                }
+                else{
+                    hero.setCanMove(true);
+                }
+            }
             if (!hero.isAlive() && !hero.isExploding()) {
                 explosions.add(new Explosion(hero.getX(), hero.getY(), camera, Assets.explosionHero));
                 hero.setExploding(true);

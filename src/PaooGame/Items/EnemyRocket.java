@@ -41,7 +41,7 @@ public class EnemyRocket extends Character{
         ///Stabilieste pozitia relativa si dimensiunea dreptunghiului de coliziune, starea implicita(normala)
         normalBounds.x = 16;
         normalBounds.y = 16;
-        normalBounds.width = 16;
+        normalBounds.width = 32;
         normalBounds.height = 32;
 
         ///Stabilieste pozitia relativa si dimensiunea dreptunghiului de coliziune, starea de atac
@@ -110,6 +110,10 @@ public class EnemyRocket extends Character{
 
     public boolean isAlive() {
         return alive;
+    }
+
+    public void setAlive(boolean value){
+        alive = value;
     }
 
     public boolean isExploding(){

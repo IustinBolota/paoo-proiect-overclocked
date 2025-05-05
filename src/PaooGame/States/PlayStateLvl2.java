@@ -4,6 +4,7 @@ import PaooGame.Graphics.Assets;
 import PaooGame.Graphics.Camera;
 import PaooGame.Items.*;
 import PaooGame.RefLinks;
+import PaooGame.UI.GameOverPopup;
 
 import javax.sound.sampled.LineUnavailableException;
 import javax.sound.sampled.UnsupportedAudioFileException;
@@ -17,13 +18,20 @@ public class PlayStateLvl2 extends State{
     private Camera camera;
     private List<Projectile> projectiles;
     private List<Asteroid> asteroids;
-    private List<AsteroidExplosion> asteroid_explosions;
+    private List<Explosion> asteroid_explosions;
     private List<EnemyRocket> enemies;
-    private List<EnemyRocketDestruction> enemies_destructions;
+    private List<Explosion> enemies_destructions;
+    private Explosion heroExplosion;
     private long lastSpawnTimeAsteroids = 0;
     private long spawnCooldownAsteroids = 1000; // în milisecunde
     private long lastSpawnTimeEnemies = 0;
     private long spawnCooldownEnemies = 2000; // în milisecunde
+
+    private GameOverPopup gameOverPopup;
+
+    private boolean paused = false;
+    private long gameOverTime = 0;
+    private final long GAME_OVER_DELAY = 500; // delay in milisecunde (1000ms = 1 sec)
 
     public PlayStateLvl2(RefLinks refLink) {
         super(refLink);
@@ -31,9 +39,10 @@ public class PlayStateLvl2 extends State{
         heroRocket = new HeroRocket(refLink, (float) refLink.GetWidth(), (float) refLink.GetHeight() * 1.5f, 80, 80, camera);
         projectiles = new ArrayList<Projectile>();
         asteroids = new ArrayList<Asteroid>();
-        asteroid_explosions = new ArrayList<AsteroidExplosion>();
+        asteroid_explosions = new ArrayList<Explosion>();
         enemies = new ArrayList<EnemyRocket>();
-        enemies_destructions = new ArrayList<EnemyRocketDestruction>();
+        enemies_destructions = new ArrayList<Explosion>();
+        gameOverPopup = new GameOverPopup(refLink);
     }
 
     @Override
@@ -95,14 +104,14 @@ public class PlayStateLvl2 extends State{
 
         for(Asteroid asteroid: asteroids){
             if(!asteroid.isAlive() && !asteroid.isExploding()){
-                asteroid_explosions.add(new AsteroidExplosion(asteroid.GetX(), asteroid.GetY(), camera, Assets.asteroidExplosion));
+                asteroid_explosions.add(new Explosion(asteroid.GetX(), asteroid.GetY(), camera, Assets.asteroidExplosion));
                 asteroid.setExploding(true);
             }
         }
 
         for(EnemyRocket enemy : enemies){
             if(!enemy.isAlive() && !enemy.isExploding()){
-                enemies_destructions.add(new EnemyRocketDestruction(enemy.GetX(), enemy.GetY(), camera, Assets.enemyRocketDestruction));
+                enemies_destructions.add(new Explosion(enemy.GetX(), enemy.GetY(), camera, Assets.enemyRocketDestruction));
                 enemy.setExploding(true);
             }
         }
@@ -144,6 +153,29 @@ public class PlayStateLvl2 extends State{
             enemy.detectTarget();
         }
 
+        if(!heroRocket.isAlive() && !heroRocket.isExploding())
+        {
+            heroExplosion = new Explosion(heroRocket.GetX(), heroRocket.GetY(), camera, Assets.heroRocketExplosion);
+            heroRocket.setExploding(true);
+            paused = true;
+            gameOverTime = System.currentTimeMillis();
+        }
+
+        if(heroRocket.isExploding()){
+            heroExplosion.Update();
+        }
+
+        if(!heroRocket.isAlive() && !heroRocket.isRemoved() && heroRocket.isExploding()){
+            heroRocket.setRemoved(true);
+        }
+
+        for(EnemyRocket enemy : enemies){
+            if(enemy.isAlive() && heroRocket.getBounds().intersects(enemy.getBounds())){
+                heroRocket.takeHit();
+                enemy.setAlive(false);
+            }
+        }
+
         camera.setPosition((int) heroRocket.GetX() - (double) refLink.GetWidth() / 2, (int) heroRocket.GetY() - (double) refLink.GetHeight() / 2, 2 * refLink.GetWidth(), 2 * refLink.GetHeight());
     }
 
@@ -160,14 +192,20 @@ public class PlayStateLvl2 extends State{
                 refLink.GetHeight() * 3,
                 null);
 
-        // Desenează racheta
-        heroRocket.Draw(g);
+        if(heroRocket.isAlive()) {
+            // Desenează racheta
+            heroRocket.Draw(g);
+        }
+
+        if(heroRocket.isExploding()){
+            heroExplosion.Draw(g);
+        }
 
         for (Asteroid asteroid : asteroids) {
             asteroid.Draw(g);
         }
 
-        for(AsteroidExplosion explosion : asteroid_explosions){
+        for(Explosion explosion : asteroid_explosions){
             explosion.Draw(g);
         }
 
@@ -175,8 +213,13 @@ public class PlayStateLvl2 extends State{
             enemy.Draw(g);
         }
 
-        for(EnemyRocketDestruction destruction : enemies_destructions){
+        for(Explosion destruction : enemies_destructions){
             destruction.Draw(g);
+        }
+
+        if (!heroRocket.isAlive() && paused && System.currentTimeMillis() - gameOverTime >= GAME_OVER_DELAY) {
+            gameOverPopup.setActive(true);
+            gameOverPopup.Draw(g);
         }
     }
 
@@ -206,4 +249,21 @@ public class PlayStateLvl2 extends State{
         enemies.add(enemy);
     }
 
+    public void onMouseClick(int x, int y) throws IOException {
+        if (gameOverPopup.isActive()) {
+            GameOverPopup.ButtonType type = gameOverPopup.checkClick(x, y);
+            switch (type) {
+                case MENU:
+                    gameOverPopup.setActive(false);
+                    State.SetState(new MenuState(refLink));
+                    break;
+                case RESTART:
+                    gameOverPopup.setActive(false);
+                    State.SetState(new PlayStateLvl2(refLink));
+                    break;
+                default:
+                    break;
+            }
+        }
+    }
 }

@@ -26,6 +26,7 @@ public abstract class Character extends Item
     protected float jumpStrength = -40f;
     protected boolean jumping = false;
     protected boolean facingRight = true;
+    protected boolean canMove = true;
 
 
     /*! \fn public Character(RefLinks refLink, float x, float y, int width, int height)
@@ -66,11 +67,10 @@ public abstract class Character extends Item
         // Calculează noua poziție a caracterului pe axa X
         int tileFront = (int)((x + width + xMove) / Tile.TILE_WIDTH);
         int tileCenterY = (int)((y + (float) height / 2) / Tile.TILE_HEIGHT);
-
         // Verifică dacă tile-ul din fața caracterului este valid și dacă nu este solid
         Tile tileInFront = refLink.GetMap().GetTile(tileFront, tileCenterY);
 
-        if (tileInFront == null || !tileInFront.IsSolid()) {
+        if ((tileInFront == null || !tileInFront.IsSolid()) && canMove) {
             // Verifică dacă nu depășești marginea dreaptă a hărții
             if (x + xMove >= 0 && x + xMove + width <= refLink.GetMap().getWidth()) {
                 x += xMove;
@@ -185,6 +185,10 @@ public abstract class Character extends Item
         if(tileInFront != null)
             return tileInFront.GetId();
         return 0;
+    }
+
+    public void setCanMove(boolean value){
+        canMove = value;
     }
 }
 

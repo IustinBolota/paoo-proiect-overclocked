@@ -44,6 +44,7 @@ public class Assets
     public static BufferedImage[] damagedRocket;
     public static BufferedImage enemyRocket;
     public static BufferedImage[] enemyRocketDestruction;
+    public static BufferedImage[] heroRocketExplosion;
 
 
 
@@ -152,6 +153,12 @@ public class Assets
         SpriteSheet destruction_sheet = new SpriteSheet(ImageLoader.LoadImage("/textures/EnemyRocket/Nairan - Fighter -  Destruction.png"), 64, 64);
         for(int i=0; i<16; i++){
             enemyRocketDestruction[i] = destruction_sheet.crop(i, 0);
+        }
+
+        SpriteSheet rocket_explosion = new SpriteSheet(ImageLoader.LoadImage("/textures/HeroRocket/hero_explosion.png"), 64, 64);
+        heroRocketExplosion = new BufferedImage[5];
+        for(int i=0; i<5; i++){
+            heroRocketExplosion[i] = rocket_explosion.crop(i+3, 0);
         }
     }
 }

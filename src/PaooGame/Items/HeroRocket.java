@@ -37,7 +37,7 @@ public class HeroRocket extends Character{
         ///Stabilieste pozitia relativa si dimensiunea dreptunghiului de coliziune, starea implicita(normala)
         normalBounds.x = 16;
         normalBounds.y = 16;
-        normalBounds.width = 16;
+        normalBounds.width = 32;
         normalBounds.height = 32;
 
         ///Stabilieste pozitia relativa si dimensiunea dreptunghiului de coliziune, starea de atac
@@ -144,5 +144,21 @@ public class HeroRocket extends Character{
 
     public boolean isAlive() {
         return alive;
+    }
+
+    public boolean isExploding(){
+        return exploding;
+    }
+
+    public void setExploding(boolean exploding) {
+        this.exploding = exploding;
+    }
+
+    public boolean isRemoved() {
+        return removed;
+    }
+
+    public void setRemoved(boolean value){
+        removed = value;
     }
 }
