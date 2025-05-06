@@ -156,7 +156,7 @@ public class Game implements Runnable
         refLink = new RefLinks(this);
         ///Definirea starilor programului
         menuState       = new MenuState(refLink);
-        playState       = new PlayStateLvl1(refLink);
+        //playState       = new PlayStateLvl1(refLink);
         settingsState   = new SettingsState(refLink);
         aboutState      = new AboutState(refLink);
         ///Seteaza starea implicita cu care va fi lansat programul in executie
@@ -365,7 +365,11 @@ public class Game implements Runnable
         }
         /// end operatie de desenare
 
-        bs = wnd.GetCanvas().getBufferStrategy();
+        if (bs == null) {
+            wnd.GetCanvas().createBufferStrategy(3);
+            bs = wnd.GetCanvas().getBufferStrategy();
+            return;
+        }
         /// Se afiseaza pe ecran
         bs.show();
 

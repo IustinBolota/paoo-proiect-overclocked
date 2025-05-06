@@ -2,6 +2,8 @@ package PaooGame.UI;
 
 import PaooGame.Graphics.Assets;
 import PaooGame.RefLinks;
+import PaooGame.States.MenuState;
+import PaooGame.States.PlayStateLvl1;
 
 import java.awt.*;
 

@@ -22,6 +22,8 @@ public abstract class State
     protected static State nextState   = null; /*!< Referinta catre starea viitoare a jocului: game, meniu, settings, about etc.*/
     protected RefLinks refLink;
 
+    private boolean paused = false;
+
     public State(RefLinks refLink) {
         this.refLink = refLink;
     }
@@ -56,4 +58,12 @@ public abstract class State
     public abstract void Update() throws UnsupportedAudioFileException, LineUnavailableException, IOException;
     ///Metoda abstracta destinata desenarii starii curente
     public abstract void Draw(Graphics g);
+
+    public boolean isPaused() {
+        return paused;
+    }
+
+    public void setPaused(boolean paused) {
+        this.paused = paused;
+    }
 }

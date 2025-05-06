@@ -177,7 +177,7 @@ public class Hero extends Character
         {
             System.out.println("Eroul a impuscat");
             RifleShot bullet = new RifleShot(refLink, y + (float) Tile.TILE_WIDTH /2.5f, 24, 24, camera, this, null);
-            ((PlayStateLvl1) refLink.GetGame().getPlayState()).addBullet(bullet);
+            ((PlayStateLvl1) refLink.GetGame().getCurrentState()).addBullet(bullet);
             bullets.add(bullet);
         }
     }

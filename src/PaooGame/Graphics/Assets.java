@@ -45,6 +45,7 @@ public class Assets
     public static BufferedImage enemyRocket;
     public static BufferedImage[] enemyRocketDestruction;
     public static BufferedImage[] heroRocketExplosion;
+    public static BufferedImage pausedMenu;
 
 
 
@@ -160,5 +161,6 @@ public class Assets
         for(int i=0; i<5; i++){
             heroRocketExplosion[i] = rocket_explosion.crop(i+3, 0);
         }
+
     }
 }

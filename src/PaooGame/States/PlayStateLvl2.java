@@ -6,10 +6,12 @@ import PaooGame.Items.*;
 import PaooGame.RefLinks;
 import PaooGame.UI.HealthHeart;
 import PaooGame.UI.GameOverPopup;
+import PaooGame.UI.PauseMenu;
 
 import javax.sound.sampled.LineUnavailableException;
 import javax.sound.sampled.UnsupportedAudioFileException;
 import java.awt.*;
+import java.awt.event.KeyEvent;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
@@ -31,13 +33,14 @@ public class PlayStateLvl2 extends State{
     private HealthHeart healthBar;
 
     private GameOverPopup gameOverPopup;
+    private PauseMenu pauseMenu;
 
-    private boolean paused = false;
     private long gameOverTime = 0;
     private final long GAME_OVER_DELAY = 500; // delay in milisecunde (1000ms = 1 sec)
 
     public PlayStateLvl2(RefLinks refLink) {
         super(refLink);
+        setPaused(false);
         camera = new Camera(0, 0, refLink.GetWidth(), refLink.GetHeight(), 1.5);
         heroRocket = new HeroRocket(refLink, (float) refLink.GetWidth(), (float) refLink.GetHeight() * 1.5f, 80, 80, camera);
         projectiles = new ArrayList<Projectile>();
@@ -48,140 +51,149 @@ public class PlayStateLvl2 extends State{
         healthBar = new HealthHeart(heroRocket);
         enemies_destructions = new ArrayList<Explosion>();
         gameOverPopup = new GameOverPopup(refLink);
+        pauseMenu = new PauseMenu(refLink);
     }
 
     @Override
     public void Update() throws UnsupportedAudioFileException, LineUnavailableException, IOException {
-        System.out.println("PlayStateLvl2 is updating!");
-        refLink.GetKeyManager().Update(); // actualizeaza starea tastelor
-        heroRocket.Update();
-        long currentTime = System.currentTimeMillis();
-        if (currentTime - lastSpawnTimeAsteroids >= spawnCooldownAsteroids) {
-            spawnAsteroid();
-            lastSpawnTimeAsteroids = currentTime;
+        // apasare tasta Esc
+        if (refLink.GetKeyManager().esc) {
+            pauseMenu.togglePause();
+            refLink.GetKeyManager().keys[KeyEvent.VK_ESCAPE] = false;
         }
+        if (pauseMenu.isPaused()) return;
 
-        if (currentTime - lastSpawnTimeEnemies >= spawnCooldownEnemies) {
-            spawnEnemies();
-            lastSpawnTimeEnemies = currentTime;
-        }
+        if (!isPaused()) {
+            System.out.println("PlayStateLvl2 is updating!");
+            refLink.GetKeyManager().Update(); // actualizeaza starea tastelor
+            heroRocket.Update();
+            long currentTime = System.currentTimeMillis();
+            if (currentTime - lastSpawnTimeAsteroids >= spawnCooldownAsteroids) {
+                spawnAsteroid();
+                lastSpawnTimeAsteroids = currentTime;
+            }
 
-        for(int i=0; i<projectiles.size(); i++){
-            Projectile projectile = projectiles.get(i);
-            for(Asteroid asteroid : asteroids){
-                if(asteroid.isAlive() && projectile.getBounds().intersects(asteroid.getBounds())){
-                    asteroid.takeHit();
+            if (currentTime - lastSpawnTimeEnemies >= spawnCooldownEnemies) {
+                spawnEnemies();
+                lastSpawnTimeEnemies = currentTime;
+            }
+
+            for (int i = 0; i < projectiles.size(); i++) {
+                Projectile projectile = projectiles.get(i);
+                for (Asteroid asteroid : asteroids) {
+                    if (asteroid.isAlive() && projectile.getBounds().intersects(asteroid.getBounds())) {
+                        asteroid.takeHit();
+                        projectile.setInactive();
+                        break;
+                    }
+                }
+                if (projectile.getShooter() != heroRocket && projectile.getBounds().intersects(heroRocket.getBounds())) {
+                    heroRocket.takeHit();
                     projectile.setInactive();
+                }
+                for (EnemyRocket enemyRocket : enemies) {
+                    if (enemyRocket.isAlive() && projectile.getShooter() != enemyRocket && projectile.getBounds().intersects(enemyRocket.getBounds())) {
+                        enemyRocket.takeHit();
+                        projectile.setInactive();
+                        break;
+                    }
+                }
+                if (!projectile.isActive()) {
+                    projectiles.remove(projectile);
+                    i--;
+                }
+            }
+
+            for (Asteroid asteroid : asteroids) {
+                asteroid.Update();
+                if (!asteroid.isRemoved() && asteroid.hitTarget()) {
+                    heroRocket.takeHit();
+                    asteroid.setRemoved(true);
+                }
+            }
+
+            for (Asteroid asteroid : asteroids) {
+                if (asteroid.isAlive() && heroRocket.getBounds().intersects(asteroid.getBounds())) {
+                    asteroid.setAlive(false);
+                    asteroid.setRemoved(true);
+                }
+            }
+
+            for (Asteroid asteroid : asteroids) {
+                if (!asteroid.isAlive() && !asteroid.isExploding()) {
+                    asteroid_explosions.add(new Explosion(asteroid.GetX(), asteroid.GetY(), camera, Assets.asteroidExplosion));
+                    asteroid.setExploding(true);
+                }
+            }
+
+            for (EnemyRocket enemy : enemies) {
+                if (!enemy.isAlive() && !enemy.isExploding()) {
+                    enemies_destructions.add(new Explosion(enemy.GetX(), enemy.GetY(), camera, Assets.enemyRocketDestruction));
+                    enemy.setExploding(true);
+                }
+            }
+
+            for (int i = 0; i < enemies.size(); i++) {
+                EnemyRocket enemy = enemies.get(i);
+                if (!enemy.isAlive() && enemy.isExploding()) {
+                    enemies.remove(enemy);
                     break;
                 }
             }
-            if(projectile.getShooter() != heroRocket && projectile.getBounds().intersects(heroRocket.getBounds())){
-                heroRocket.takeHit();
-                projectile.setInactive();
-            }
-            for(EnemyRocket enemyRocket : enemies){
-                if(enemyRocket.isAlive() && projectile.getShooter() != enemyRocket && projectile.getBounds().intersects(enemyRocket.getBounds())){
-                    enemyRocket.takeHit();
-                    projectile.setInactive();
+
+            for (int i = 0; i < asteroids.size(); i++) {
+                Asteroid asteroid = asteroids.get(i);
+                if (!asteroid.isAlive() && asteroid.isExploding()) {
+                    asteroids.remove(asteroid);
                     break;
                 }
             }
-            if(!projectile.isActive()){
-                projectiles.remove(projectile);
-                i--;
-            }
-        }
 
-        for (Asteroid asteroid : asteroids) {
-            asteroid.Update();
-            if(!asteroid.isRemoved() && asteroid.hitTarget()){
-                heroRocket.takeHit();
-                asteroid.setRemoved(true);
+            for (int i = 0; i < enemies_destructions.size(); i++) {
+                enemies_destructions.get(i).Update();
+                if (enemies_destructions.get(i).isDead()) {
+                    enemies_destructions.remove(i);
+                    i--;
+                }
             }
-        }
 
-        for(Asteroid asteroid: asteroids){
-            if(asteroid.isAlive() && heroRocket.getBounds().intersects(asteroid.getBounds())){
-                asteroid.setAlive(false);
-                asteroid.setRemoved(true);
+            for (EnemyRocket enemy : enemies) {
+                enemy.Update();
+                enemy.detectTarget();
             }
-        }
 
-        for(Asteroid asteroid: asteroids){
-            if(!asteroid.isAlive() && !asteroid.isExploding()){
-                asteroid_explosions.add(new Explosion(asteroid.GetX(), asteroid.GetY(), camera, Assets.asteroidExplosion));
-                asteroid.setExploding(true);
+            if (!heroRocket.isAlive() && !heroRocket.isExploding()) {
+                heroExplosion = new Explosion(heroRocket.GetX(), heroRocket.GetY(), camera, Assets.heroRocketExplosion);
+                heroRocket.setExploding(true);
+                setPaused(true);
+                gameOverTime = System.currentTimeMillis();
             }
-        }
 
-        for(EnemyRocket enemy : enemies){
-            if(!enemy.isAlive() && !enemy.isExploding()){
-                enemies_destructions.add(new Explosion(enemy.GetX(), enemy.GetY(), camera, Assets.enemyRocketDestruction));
-                enemy.setExploding(true);
+            if (heroRocket.isExploding()) {
+                heroExplosion.Update();
             }
-        }
 
-        for(int i=0; i<enemies.size(); i++){
-            EnemyRocket enemy = enemies.get(i);
-            if(!enemy.isAlive() && enemy.isExploding()){
-                enemies.remove(enemy);
-                break;
+            if (!heroRocket.isAlive() && !heroRocket.isRemoved() && heroRocket.isExploding()) {
+                heroRocket.setRemoved(true);
             }
-        }
 
-        for(int i=0; i<asteroids.size(); i++){
-            Asteroid asteroid = asteroids.get(i);
-            if(!asteroid.isAlive() && asteroid.isExploding()){
-                asteroids.remove(asteroid);
-                break;
+            for (EnemyRocket enemy : enemies) {
+                if (enemy.isAlive() && heroRocket.getBounds().intersects(enemy.getBounds())) {
+                    heroRocket.takeHit();
+                    enemy.setAlive(false);
+                }
             }
-        }
 
-        for(int i=0; i<asteroid_explosions.size(); i++){
+            camera.setPosition((int) heroRocket.GetX() - (double) refLink.GetWidth() / 2, (int) heroRocket.GetY() - (double) refLink.GetHeight() / 2, 2 * refLink.GetWidth(), 2 * refLink.GetHeight());
+        }
+        // Update pentru explozii, se face si dupa ce jocul a intrat in modul de pauza
+        for (int i = 0; i < asteroid_explosions.size(); i++) {
             asteroid_explosions.get(i).Update();
-            if(asteroid_explosions.get(i).isDead()){
+            if (asteroid_explosions.get(i).isDead()) {
                 asteroid_explosions.remove(i);
                 i--;
             }
         }
-
-        for(int i=0; i<enemies_destructions.size(); i++){
-            enemies_destructions.get(i).Update();
-            if(enemies_destructions.get(i).isDead()){
-                enemies_destructions.remove(i);
-                i--;
-            }
-        }
-
-        for(EnemyRocket enemy : enemies){
-            enemy.Update();
-            enemy.detectTarget();
-        }
-
-        if(!heroRocket.isAlive() && !heroRocket.isExploding())
-        {
-            heroExplosion = new Explosion(heroRocket.GetX(), heroRocket.GetY(), camera, Assets.heroRocketExplosion);
-            heroRocket.setExploding(true);
-            paused = true;
-            gameOverTime = System.currentTimeMillis();
-        }
-
-        if(heroRocket.isExploding()){
-            heroExplosion.Update();
-        }
-
-        if(!heroRocket.isAlive() && !heroRocket.isRemoved() && heroRocket.isExploding()){
-            heroRocket.setRemoved(true);
-        }
-
-        for(EnemyRocket enemy : enemies){
-            if(enemy.isAlive() && heroRocket.getBounds().intersects(enemy.getBounds())){
-                heroRocket.takeHit();
-                enemy.setAlive(false);
-            }
-        }
-
-        camera.setPosition((int) heroRocket.GetX() - (double) refLink.GetWidth() / 2, (int) heroRocket.GetY() - (double) refLink.GetHeight() / 2, 2 * refLink.GetWidth(), 2 * refLink.GetHeight());
     }
 
     @Override
@@ -225,10 +237,13 @@ public class PlayStateLvl2 extends State{
             destruction.Draw(g);
         }
 
-        if (!heroRocket.isAlive() && paused && System.currentTimeMillis() - gameOverTime >= GAME_OVER_DELAY) {
+        if (!heroRocket.isAlive() && isPaused() && System.currentTimeMillis() - gameOverTime >= GAME_OVER_DELAY) {
             gameOverPopup.setActive(true);
             gameOverPopup.Draw(g);
         }
+
+        // se deseneaza meniul de pauza
+        pauseMenu.Draw(g);
     }
 
     public void addProjectile(Projectile projectile) {
@@ -272,6 +287,18 @@ public class PlayStateLvl2 extends State{
                 default:
                     break;
             }
+        }
+
+        PauseMenu.Action action = pauseMenu.handleMouseClick(x, y);
+        switch (action) {
+            case RESUME:
+                pauseMenu.togglePause();
+                break;
+            case RESTART:
+                State.SetState(new PlayStateLvl2(refLink));
+                break;
+            // case SAVE -> saveGame();
+            ///  TODO SAVE GAME
         }
     }
 }

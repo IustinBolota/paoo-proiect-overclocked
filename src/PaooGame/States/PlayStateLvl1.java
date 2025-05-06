@@ -13,10 +13,13 @@ import PaooGame.RefLinks;
 import PaooGame.Tiles.Tile;
 import PaooGame.UI.GameOverPopup;
 import PaooGame.UI.HealthHeart;
+import PaooGame.UI.PauseMenu;
 
 import javax.sound.sampled.LineUnavailableException;
 import javax.sound.sampled.UnsupportedAudioFileException;
 import java.awt.*;
+import java.awt.event.KeyAdapter;
+import java.awt.event.KeyEvent;
 import java.io.IOException;
 import java.util.ArrayList;
 
@@ -33,8 +36,8 @@ public class PlayStateLvl1 extends State
     private ArrayList<Explosion> explosions = new ArrayList<>();
 
     private GameOverPopup gameOverPopup;
+    private PauseMenu pauseMenu;
 
-    private boolean paused = false;
     private long gameOverTime = 0;
     private final long GAME_OVER_DELAY = 500; // delay in milisecunde (1000ms = 1 sec)
 
@@ -64,8 +67,10 @@ public class PlayStateLvl1 extends State
         enemies_r[3] = new EnemyRifle(refLink, 80 * Tile.TILE_WIDTH, (float) (refLink.GetHeight() / Tile.TILE_HEIGHT -10) * Tile.TILE_HEIGHT - (int) camera.getY(), camera, hero.getX(), hero.getY());
 
         gameOverPopup = new GameOverPopup(refLink);
+        pauseMenu = new PauseMenu(refLink);
 
         healthBar = new HealthHeart(hero);
+        setPaused(false);
     }
 
     /*! \fn public void Update()
@@ -73,7 +78,14 @@ public class PlayStateLvl1 extends State
      */
     @Override
     public void Update() throws UnsupportedAudioFileException, LineUnavailableException, IOException {
-        if (!paused) {
+        // apasare tasta Esc
+        if (refLink.GetKeyManager().esc) {
+            pauseMenu.togglePause();
+            refLink.GetKeyManager().keys[KeyEvent.VK_ESCAPE] = false;
+        }
+        if (pauseMenu.isPaused()) return;
+
+        if (!isPaused()) {
             System.out.println("PlayStateLvl1 is updating!");
             refLink.GetKeyManager().Update(); // actualizeaza starea tastelor
             mapLvl1.Update();
@@ -102,7 +114,7 @@ public class PlayStateLvl1 extends State
                         heroTarget.takeHit();
 
                         if (!heroTarget.isAlive() && !hero.isExploding()) {
-                            paused = true;
+                            setPaused(true);
                             gameOverTime = System.currentTimeMillis();
 
                             System.out.println("!!!!!!!!!!!!!!!!!!!!!!!GAME OVERRR!!!!!");
@@ -175,7 +187,7 @@ public class PlayStateLvl1 extends State
             if (hero.GetY() > 1000) {
                 for (int i = 0; i < 8; i++)
                     hero.takeHit();
-                paused = true;
+                setPaused(true);
                 gameOverTime = System.currentTimeMillis();
             }
 
@@ -233,10 +245,14 @@ public class PlayStateLvl1 extends State
             explosion.Draw(g);
         }
 
-        if (!hero.isAlive() && paused && System.currentTimeMillis() - gameOverTime >= GAME_OVER_DELAY) {
+        // daca eroul este mort si jocul este pus pe pauza
+        if (!hero.isAlive() && isPaused() && System.currentTimeMillis() - gameOverTime >= GAME_OVER_DELAY) {
             gameOverPopup.setActive(true);
             gameOverPopup.Draw(g);
         }
+
+        // se deseneaza meniul de pauza
+        pauseMenu.Draw(g);
     }
 
     public void addBullet(RifleShot bullet) {
@@ -246,11 +262,12 @@ public class PlayStateLvl1 extends State
     public void onMouseClick(int x, int y) throws IOException {
         if (gameOverPopup.isActive()) {
             GameOverPopup.ButtonType type = gameOverPopup.checkClick(x, y);
-            refLink.GetGame().getBs().dispose();
             switch (type) {
                 case MENU:
                     gameOverPopup.setActive(false);
                     State.SetState(new MenuState(refLink));
+
+
                     break;
                 case RESTART:
                     gameOverPopup.setActive(false);
@@ -260,7 +277,18 @@ public class PlayStateLvl1 extends State
                     break;
             }
         }
+
+        PauseMenu.Action action = pauseMenu.handleMouseClick(x, y);
+        switch (action) {
+            case RESUME:
+                pauseMenu.togglePause();
+                break;
+            case RESTART:
+                State.SetState(new PlayStateLvl1(refLink));
+                break;
+            // case SAVE -> saveGame();
+            ///  TODO SAVE GAME
+        }
+
     }
-
-
 }

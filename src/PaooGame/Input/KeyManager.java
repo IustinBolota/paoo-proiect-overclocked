@@ -12,12 +12,13 @@ import java.awt.event.KeyListener;
  */
 public class KeyManager implements KeyListener
 {
-    private boolean[] keys; /*!< Vector de flaguri pentru toate tastele. Tastele vor fi regasite dupa cod [0 - 255]*/
+    public boolean[] keys; /*!< Vector de flaguri pentru toate tastele. Tastele vor fi regasite dupa cod [0 - 255]*/
     public boolean up;      /*!< Flag pentru tasta "sus" apasata.*/
     public boolean down;    /*!< Flag pentru tasta "jos" apasata.*/
     public boolean left;    /*!< Flag pentru tasta "stanga" apasata.*/
     public boolean right;   /*!< Flag pentru tasta "dreapta" apasata.*/
     public boolean k;       /*!< Flag pentru tasta "K" apasata.*/
+    public boolean esc;       /*!< Flag pentru tasta "Esc" apasata.*/
 
     /*! \fn public KeyManager()
         \brief Constructorul clasei.
@@ -36,6 +37,7 @@ public class KeyManager implements KeyListener
         left  = keys[KeyEvent.VK_A];
         right = keys[KeyEvent.VK_D];
         k = keys[KeyEvent.VK_K];
+        esc = keys[KeyEvent.VK_ESCAPE];
     }
 
     /*! \fn public void keyPressed(KeyEvent e)
