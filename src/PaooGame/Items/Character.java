@@ -77,7 +77,7 @@ public abstract class Character extends Item
             Tile tileInFront = refLink.GetMap().GetTile(tileFront, tileCenterY);
 
             // tile-ul din fața caracterului este valid și dacă nu este solid
-            if (tileInFront == null || !tileInFront.IsSolid() && canMove) {
+            if ((tileInFront == null || !tileInFront.IsSolid()) && canMove) {
                 // Verifică dacă nu depaseste marginea dreaptă a hartii
                 if (x + xMove >= 0 && x + xMove + width <= refLink.GetMap().getWidth()) {
                     x += xMove;
@@ -91,7 +91,7 @@ public abstract class Character extends Item
             Tile tileInBack = refLink.GetMap().GetTile(tileBack, tileCenterY);
 
             // tile-ul din spatele caracterului este valid și dacă nu este solid
-            if (tileInBack == null || !tileInBack.IsSolid() && canMove) {
+            if ((tileInBack == null || !tileInBack.IsSolid()) && canMove) {
                 if (x + xMove >= 0 && x + xMove + width <= refLink.GetMap().getWidth()) {
                     x += xMove;
                 }

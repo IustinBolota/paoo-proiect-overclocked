@@ -9,14 +9,15 @@ import java.awt.*;
 public class HealthHeart {
     private Hero hero;
     private Character character;
-    private int heartsCount = 3; // numarul de inimi
+    private int heartsCount; // numarul de inimi
     private int hitsPerHeart = 3; // cate hituri distrug o inima
 
     private int x = 20, y = 20; // pozitia pe ecran
     private int heartWidth = 32, heartHeight = 32;
 
-    public HealthHeart(Character character) {
+    public HealthHeart(Character character, int heartsCount) {
         this.character = character;
+        this.heartsCount = heartsCount;
     }
 
     public void Draw(Graphics g) {

@@ -144,7 +144,7 @@ public class MenuState extends State {
 
     private void startGame() throws IOException {
         cleanUpUI();
-        State.SetState(new PlayStateLvl1(refLink));
+        State.SetState(new PlayStateLvl3(refLink));
 
         JFrame frame = refLink.GetWindowFrame();
         Canvas canvas = (Canvas) refLink.GetGame().GetCanvas();

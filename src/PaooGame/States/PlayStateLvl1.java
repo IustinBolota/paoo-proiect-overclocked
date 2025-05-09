@@ -69,7 +69,7 @@ public class PlayStateLvl1 extends State
         gameOverPopup = new GameOverPopup(refLink);
         pauseMenu = new PauseMenu(refLink);
 
-        healthBar = new HealthHeart(hero);
+        healthBar = new HealthHeart(hero, 3);
         setPaused(false);
     }
 
@@ -156,6 +156,7 @@ public class PlayStateLvl1 extends State
                     hero.setCanMove(true);
                 }
             }
+
             if (!hero.isAlive() && !hero.isExploding()) {
                 explosions.add(new Explosion(hero.getX(), hero.getY(), camera, Assets.explosionHero));
                 hero.setExploding(true);

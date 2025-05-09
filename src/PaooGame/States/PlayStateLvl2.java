@@ -29,6 +29,8 @@ public class PlayStateLvl2 extends State{
     private long spawnCooldownAsteroids = 1000; // în milisecunde
     private long lastSpawnTimeEnemies = 0;
     private long spawnCooldownEnemies = 2000; // în milisecunde
+    private long gameTime = 120000;
+    private long startTime;
 
     private HealthHeart healthBar;
 
@@ -48,10 +50,11 @@ public class PlayStateLvl2 extends State{
         asteroid_explosions = new ArrayList<Explosion>();
         enemies = new ArrayList<EnemyRocket>();
 
-        healthBar = new HealthHeart(heroRocket);
+        healthBar = new HealthHeart(heroRocket, 5);
         enemies_destructions = new ArrayList<Explosion>();
         gameOverPopup = new GameOverPopup(refLink);
         pauseMenu = new PauseMenu(refLink);
+        startTime = System.currentTimeMillis();
     }
 
     @Override
@@ -68,10 +71,15 @@ public class PlayStateLvl2 extends State{
             refLink.GetKeyManager().Update(); // actualizeaza starea tastelor
             heroRocket.Update();
             long currentTime = System.currentTimeMillis();
+            if(currentTime - startTime >= gameTime){
+                State.SetState(new MenuState(refLink));
+                return;
+            }
             if (currentTime - lastSpawnTimeAsteroids >= spawnCooldownAsteroids) {
                 spawnAsteroid();
                 lastSpawnTimeAsteroids = currentTime;
             }
+
 
             if (currentTime - lastSpawnTimeEnemies >= spawnCooldownEnemies) {
                 spawnEnemies();
@@ -185,6 +193,9 @@ public class PlayStateLvl2 extends State{
             }
 
             camera.setPosition((int) heroRocket.GetX() - (double) refLink.GetWidth() / 2, (int) heroRocket.GetY() - (double) refLink.GetHeight() / 2, 2 * refLink.GetWidth(), 2 * refLink.GetHeight());
+        }
+        if (heroRocket.isExploding()) {
+            heroExplosion.Update();
         }
         // Update pentru explozii, se face si dupa ce jocul a intrat in modul de pauza
         for (int i = 0; i < asteroid_explosions.size(); i++) {

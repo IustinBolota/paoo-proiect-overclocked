@@ -24,7 +24,7 @@ public class HeroRocket extends Character{
     private long lastShotTime = 0;        // Timpul ultimei trageri
     private long shotCooldown = 400;     // Cooldown de 1000ms = 1s
     //private int hitsTaken = 0;
-    private int maxHits = 20;
+    private int maxHits = 15;
     private boolean alive = true;
     private boolean exploding = false;
     private boolean removed = false;
@@ -131,13 +131,13 @@ public class HeroRocket extends Character{
         if (hitsTaken >= maxHits) {
             alive = false;
         }
-        if (hitsTaken == 5){
+        if (hitsTaken == 4){
             image = Assets.damagedRocket[0];
         }
-        if (hitsTaken == 10){
+        if (hitsTaken == 8){
             image = Assets.damagedRocket[1];
         }
-        if (hitsTaken == 15){
+        if (hitsTaken == 12){
             image = Assets.damagedRocket[2];
         }
     }

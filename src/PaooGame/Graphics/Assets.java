@@ -46,6 +46,13 @@ public class Assets
     public static BufferedImage[] enemyRocketDestruction;
     public static BufferedImage[] heroRocketExplosion;
     public static BufferedImage pausedMenu;
+    public static BufferedImage weaponIdle;
+    public static BufferedImage[] weaponFire;
+    public static BufferedImage[] weaponWalk;
+    public static BufferedImage slayerIdle;
+    public static BufferedImage[] slayerWalk;
+    public static BufferedImage[] slayerAttack;
+    public static BufferedImage bg_lvl3;
 
 
 
@@ -71,6 +78,7 @@ public class Assets
 
         bg_lv1 = ImageLoader.LoadImage("/textures/background_lvl1.png");
         buildings_lv1 = ImageLoader.LoadImage("/textures/buildings_lvl1.png");
+        bg_lvl3 = ImageLoader.LoadImage("/textures/bg_lvl3.png");
 
         menuBackground = ImageLoader.LoadImage("/textures/MainMenu.jpeg");
 
@@ -160,6 +168,34 @@ public class Assets
         heroRocketExplosion = new BufferedImage[5];
         for(int i=0; i<5; i++){
             heroRocketExplosion[i] = rocket_explosion.crop(i+3, 0);
+        }
+
+        weaponIdle = ImageLoader.LoadImage("/textures/Weapon/idle.png");
+
+        weaponFire = new BufferedImage[8];
+        for(int i=0; i<8; i++){
+            int img = i+1;
+            weaponFire[i] = ImageLoader.LoadImage("/textures/Weapon/Fire/"+img+".png");
+        }
+
+        weaponWalk = new BufferedImage[30];
+        for(int i=0; i<30; i++){
+            int img = i+1;
+            weaponWalk[i] = ImageLoader.LoadImage("/textures/Weapon/Walk/"+img+".png");
+        }
+
+        slayerIdle = ImageLoader.LoadImage("/textures/FinalEnemy/SlayerIdle.png");
+
+        slayerWalk = new BufferedImage[4];
+        for(int i=0; i<4; i++){
+            int img = i+1;
+            slayerWalk[i] = ImageLoader.LoadImage("/textures/FinalEnemy/SlayerWalk"+img+".png");
+        }
+
+        slayerAttack = new BufferedImage[2];
+        for(int i=0; i<2; i++){
+            int img = i+1;
+            slayerAttack[i] = ImageLoader.LoadImage("/textures/FinalEnemy/SlayerAttack"+img+".png");
         }
 
     }
