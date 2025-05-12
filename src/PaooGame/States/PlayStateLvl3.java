@@ -36,7 +36,7 @@ public class PlayStateLvl3 extends State{
             if(bullet.getShooter() == slayer && bullet.getBounds().intersects(hero.getBounds())){
                 bullet.setInactive();
             }
-            if(bullet.getShooter() == hero && bullet.getBounds().intersects(slayer.getBounds())){
+            if(bullet.getShooter() == hero && (bullet.getBounds().intersects(slayer.getBounds()) || bullet.GetY() <= (float) refLink.GetHeight() / 2)){
                 bullet.setInactive();
             }
             if(!bullet.isActive())
@@ -54,7 +54,7 @@ public class PlayStateLvl3 extends State{
     public void Draw(Graphics g) {
         g.clearRect(0, 0, refLink.GetWidth(), refLink.GetHeight()); // Curăță ecranul
         System.out.println("PlayStateLvl3 is drawing!");
-        g.drawImage(Assets.bg_lvl3, 0,0,null);
+        g.drawImage(Assets.bg_lvl3, -(int)camera.getX(), -(int)camera.getY(), refLink.GetWidth(), refLink.GetHeight(), null);
         slayer.Draw(g);
         for(Bullet bullet : bullets){
             bullet.Draw(g);
