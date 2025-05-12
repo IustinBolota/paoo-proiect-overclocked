@@ -117,8 +117,7 @@ public class PlayStateLvl1 extends State
                             setPaused(true);
                             gameOverTime = System.currentTimeMillis();
 
-                            System.out.println("!!!!!!!!!!!!!!!!!!!!!!!GAME OVERRR!!!!!");
-                            /// TO DO: SE REIA JOCUL DE LA INCEPUTUL NIVELULUI
+                            System.out.println("GAME OVER!");
                         }
                     }
                 }

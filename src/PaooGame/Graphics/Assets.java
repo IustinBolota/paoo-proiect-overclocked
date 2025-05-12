@@ -53,6 +53,8 @@ public class Assets
     public static BufferedImage[] slayerWalk;
     public static BufferedImage[] slayerAttack;
     public static BufferedImage bg_lvl3;
+    public static BufferedImage heroTop;
+    public static BufferedImage wall;
 
 
 
@@ -197,6 +199,9 @@ public class Assets
             int img = i+1;
             slayerAttack[i] = ImageLoader.LoadImage("/textures/FinalEnemy/SlayerAttack"+img+".png");
         }
+
+        heroTop = ImageLoader.LoadImage("/textures/HeroTopDown/hero.png");
+        wall = ImageLoader.LoadImage("/textures/wall.png");
 
     }
 }

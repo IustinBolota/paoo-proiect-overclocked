@@ -331,7 +331,7 @@ public class Game implements Runnable
                     System.out.println("Canvas is present in window!");
                 }
 
-                wnd.GetCanvas().createBufferStrategy(3);
+                //wnd.GetCanvas().createBufferStrategy(3);
 
                 return;
             }

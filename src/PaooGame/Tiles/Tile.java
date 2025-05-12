@@ -15,6 +15,7 @@ public class Tile
     public static Tile rocketUpTile       = new RocketUpTile(3);     /*!< Dala de tip apa*/
     public static Tile boxTile          = new BoxTile(4);      /*!< Dala de tip copac*/
     public static Tile rocketDownTile       = new RocketDownTile(5);
+    public static Tile wall       = new WallTile(6);
         /// De remarcat ca urmatoarele dale sunt statice si publice. Acest lucru imi permite sa le am incarcate
         /// o singura data in memorie
         /*!< Dala de tip copac*/
@@ -61,6 +62,11 @@ public class Tile
             /// Desenare dala
         g.drawImage(img, x, y, TILE_WIDTH, TILE_HEIGHT, null);
     }
+
+    public void Draw(Graphics g, int x, int y, int width, int height) {
+        g.drawImage(img, x, y, width, height, null);
+    }
+
 
     /*! \fn public boolean IsSolid()
         \brief Returneaza proprietatea de dala solida (supusa coliziunilor) sau nu.

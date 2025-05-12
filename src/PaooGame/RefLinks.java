@@ -3,6 +3,7 @@ package PaooGame;
 import PaooGame.Input.KeyManager;
 import PaooGame.Input.MouseManager;
 import PaooGame.Maps.MapLvl1;
+import PaooGame.Maps.MapLvlInterm;
 
 import javax.swing.*;
 
@@ -15,6 +16,7 @@ public class RefLinks
 {
     private Game game;          /*!< Referinta catre obiectul Game.*/
     private MapLvl1 mapLvl1;            /*!< Referinta catre harta curenta.*/
+    private MapLvlInterm mapLvlInterm;            /*!< Referinta catre harta curenta.*/
     private MouseManager mouseManager;
 
     /*! \fn public RefLinks(Game game)
@@ -88,6 +90,11 @@ public class RefLinks
         return mapLvl1;
     }
 
+    public MapLvlInterm GetMapInterm()
+    {
+        return mapLvlInterm;
+    }
+
     /*! \fn public void SetMap(Map map)
         \brief Seteaza referinta catre harta curenta.
 
@@ -96,5 +103,10 @@ public class RefLinks
     public void SetMap(MapLvl1 mapLvl1)
     {
         this.mapLvl1 = mapLvl1;
+    }
+
+    public void SetMap(MapLvlInterm mapLvl)
+    {
+        this.mapLvlInterm = mapLvl;
     }
 }
