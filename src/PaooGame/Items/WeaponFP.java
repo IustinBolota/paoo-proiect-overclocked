@@ -3,12 +3,15 @@ package PaooGame.Items;
 import PaooGame.Graphics.Assets;
 import PaooGame.Graphics.Camera;
 import PaooGame.RefLinks;
+import PaooGame.States.PlayStateLvl3;
 
 import javax.sound.sampled.LineUnavailableException;
 import javax.sound.sampled.UnsupportedAudioFileException;
 import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 
 public class WeaponFP extends Character{
     private BufferedImage image;    /*!< Referinta catre imaginea curenta a eroului.*/
@@ -18,6 +21,10 @@ public class WeaponFP extends Character{
     private final int animationSpeed = 2; // număr de Update-uri între cadre
     private Camera camera;
     private boolean isShooting = false;
+    private long lastShotTime = 0;        // Timpul ultimei trageri
+    private long shotCooldown = 400;     // Cooldown de 1000ms = 1s
+    private List<Bullet> bullets = new ArrayList<>();
+    private Character enemy = null;
 
     public WeaponFP(RefLinks refLink, float x, float y, Camera camera) {
         super(refLink, x,y, refLink.GetWidth()/2, refLink.GetHeight()/2);
@@ -25,9 +32,9 @@ public class WeaponFP extends Character{
         ///Seteaza imaginea de start a eroului
         image = Assets.weaponIdle;
 
-        normalBounds.x = 16;
-        normalBounds.y = 16;
-        normalBounds.width = 16;
+        normalBounds.x = this.width/4;
+        normalBounds.y = this.height / 6 * 5;
+        normalBounds.width = width / 2;
         normalBounds.height = 32;
 
         ///Stabilieste pozitia relativa si dimensiunea dreptunghiului de coliziune, starea de atac
@@ -82,6 +89,11 @@ public class WeaponFP extends Character{
         if(refLink.GetKeyManager().k){
             isShooting = true;
             xMove = 0;
+            if(this.canShootNow()) {
+                Bullet bullet = new Bullet(refLink, x + (float) width / 2.2f, y + (float) height / 2, 72, 72, camera, this, enemy, Assets.bulletUp, true);
+                ((PlayStateLvl3) refLink.GetGame().getCurrentState()).addBullet(bullet);
+                bullets.add(bullet);
+            }
         }
     }
 
@@ -93,5 +105,21 @@ public class WeaponFP extends Character{
                 width,
                 height,
                 null);
+        ///doar pentru debug daca se doreste vizualizarea dreptunghiului de coliziune altfel se vor comenta urmatoarele doua linii
+//        g.setColor(Color.blue);
+//        g.fillRect((int)(x + bounds.x), (int)(y + bounds.y), bounds.width, bounds.height);
+    }
+
+    public boolean canShootNow() {
+        long currentTime = System.currentTimeMillis();
+        if (currentTime - lastShotTime >= shotCooldown) {
+            lastShotTime = currentTime;
+            return true;
+        }
+        return false;
+    }
+
+    public void setEnemy(Character character){
+        this.enemy = character;
     }
 }

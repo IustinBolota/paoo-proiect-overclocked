@@ -29,7 +29,7 @@ public class PlayStateLvl2 extends State{
     private long spawnCooldownAsteroids = 1000; // în milisecunde
     private long lastSpawnTimeEnemies = 0;
     private long spawnCooldownEnemies = 2000; // în milisecunde
-    private long gameTime = 120000;
+    private long gameTime = 10000;
     private long startTime;
 
     private HealthHeart healthBar;
@@ -72,7 +72,7 @@ public class PlayStateLvl2 extends State{
             heroRocket.Update();
             long currentTime = System.currentTimeMillis();
             if(currentTime - startTime >= gameTime){
-                State.SetState(new MenuState(refLink));
+                State.SetState(new PlayStateLvl3(refLink));
                 return;
             }
             if (currentTime - lastSpawnTimeAsteroids >= spawnCooldownAsteroids) {

@@ -55,6 +55,8 @@ public class Assets
     public static BufferedImage bg_lvl3;
     public static BufferedImage heroTop;
     public static BufferedImage wall;
+    public static BufferedImage bulletUp;
+    public static BufferedImage bulletDown;
 
 
 
@@ -203,5 +205,7 @@ public class Assets
         heroTop = ImageLoader.LoadImage("/textures/HeroTopDown/hero.png");
         wall = ImageLoader.LoadImage("/textures/wall.png");
 
+        bulletUp = ImageLoader.LoadImage("/textures/Weapon/bullet_1.png");
+        bulletDown = ImageLoader.LoadImage("/textures/Weapon/bullet_3.png");
     }
 }
