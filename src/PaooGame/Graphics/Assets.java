@@ -57,6 +57,8 @@ public class Assets
     public static BufferedImage wall;
     public static BufferedImage bulletUp;
     public static BufferedImage bulletDown;
+    public static BufferedImage[] heroTopWalk;
+    public static BufferedImage door;
 
 
 
@@ -207,5 +209,12 @@ public class Assets
 
         bulletUp = ImageLoader.LoadImage("/textures/Weapon/bullet_1.png");
         bulletDown = ImageLoader.LoadImage("/textures/Weapon/bullet_3.png");
+
+        heroTopWalk = new BufferedImage[8];
+        for (int i = 0; i < 8; i++)
+            heroTopWalk[i] = ImageLoader.LoadImage("/textures/HeroTopDown/hero_walk_" + i + ".png");
+
+        door = ImageLoader.LoadImage("/textures/enemy_door.png");
+
     }
 }

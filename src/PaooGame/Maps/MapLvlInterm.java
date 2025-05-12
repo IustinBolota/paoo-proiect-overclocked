@@ -15,6 +15,9 @@ public class MapLvlInterm {
     private int height;
     private int[][] tileMap;
 
+    static Point playerStart = null;
+    Point portalPoint = null;
+
     private static final int LAB_TILE_WIDTH = 50;
     private static final int LAB_TILE_HEIGHT = 50;
 
@@ -22,13 +25,15 @@ public class MapLvlInterm {
     public MapLvlInterm(RefLinks refLink) throws IOException {
         this.refLink = refLink;
         MapInit("harta_nivel_interm.txt");
-        MapLoad("harta_nivel_interm.txt");
     }
 
     public void Update() {
 
     }
 
+    /*! \fn public void MapDraw(Graphics g, Camera camera)
+        \brief Deseneaza harta labirintului pe ecran.
+     */
     public void MapDraw(Graphics g, Camera camera) {
         g.setColor(Color.black);
         g.fillRect(0, 0, refLink.GetWidth(), refLink.GetHeight());
@@ -64,31 +69,39 @@ public class MapLvlInterm {
 
     public void MapInit(String filename) throws IOException {
         int rows = refLink.GetHeight() / LAB_TILE_HEIGHT;
-        int columns = (refLink.GetWidth() / LAB_TILE_WIDTH) * 2;
+        int columns = (refLink.GetWidth() / LAB_TILE_WIDTH) * 3 / 2;
 
-        // dimensiunile trebuie sa fie impare pentru labirint valid
         if (rows % 2 == 0) rows--;
         if (columns % 2 == 0) columns--;
 
-        this.width = refLink.GetWidth() * 2;
+        this.width = refLink.GetWidth() * 3 / 2;
         this.height = refLink.GetHeight();
         tileMap = new int[rows][columns];
 
-        // initial se umple toata matricea cu pereti
-        for (int i = 0; i < rows; i++)
-            Arrays.fill(tileMap[i], 0);
+        // se initializeaza toata harta cu perete
+        for (int i = 0; i < rows; i++) {
+            Arrays.fill(tileMap[i], 1);
+        }
+
+        // se alege un punct de start valid si central pentru erou
+        Random rand = new Random();
+        int startX, startY;
+        do {
+            startX = ((columns / 3) + rand.nextInt(columns / 3)) | 1; // impar
+            startY = ((rows / 3) + rand.nextInt(rows / 3)) | 1;
+        } while (startX >= columns - 1 || startY >= rows - 1);
 
         // DFS pentru generare labirint
         boolean[][] visited = new boolean[rows][columns];
-        Random rand = new Random();
         Deque<Point> stack = new ArrayDeque<>();
+        List<Point> visitedTiles = new ArrayList<>();
 
-        int startX = 1, startY = 1;
-        tileMap[startY][startX] = 1;
+        tileMap[startY][startX] = 0;
         visited[startY][startX] = true;
         stack.push(new Point(startX, startY));
+        visitedTiles.add(new Point(startX, startY));
 
-        int[][] directions = { {0, -2}, {0, 2}, {-2, 0}, {2, 0} };
+        int[][] directions = {{0, -2}, {0, 2}, {-2, 0}, {2, 0}};
 
         while (!stack.isEmpty()) {
             Point current = stack.peek();
@@ -108,20 +121,39 @@ public class MapLvlInterm {
                 int[] dir = neighbors.get(rand.nextInt(neighbors.size()));
                 int nx = current.x + dir[0];
                 int ny = current.y + dir[1];
-                tileMap[current.y + dir[1]/2][current.x + dir[0]/2] = 1; // elimină peretele
-                tileMap[ny][nx] = 1; // marchează noua celulă
+                tileMap[current.y + dir[1] / 2][current.x + dir[0] / 2] = 0;
+                tileMap[ny][nx] = 0;
                 visited[ny][nx] = true;
                 stack.push(new Point(nx, ny));
+                visitedTiles.add(new Point(nx, ny));
             }
         }
 
-        // Scrie in fisier
+        // se alege cel mai indepartat tile de start ca portal
+        playerStart = new Point(startX, startY);
+        Point portal = null;
+        int maxDist = -1;
+        for (Point p : visitedTiles) {
+            if (p.equals(playerStart)) continue;
+            int dist = Math.abs(p.x - playerStart.x) + Math.abs(p.y - playerStart.y);
+            if (dist > maxDist) {
+                maxDist = dist;
+                portal = p;
+            }
+        }
+
+        if (portal == null) {
+            portal = new Point(playerStart.x, playerStart.y + 2); // in caz de eroare
+        }
+
+        tileMap[portal.y][portal.x] = 7;
+
+        // scrie matricea si pozitiile in fisier
         File matrix = new File("src/PaooGame/Tiles/" + filename);
         BufferedWriter bw = new BufferedWriter(new FileWriter(matrix));
 
-        bw.write(rows + " " + columns); // scriu dimensiunile in fisier
+        bw.write(rows + " " + columns);
         bw.newLine();
-
 
         for (int i = 0; i < rows; i++) {
             for (int j = 0; j < columns; j++) {
@@ -130,27 +162,13 @@ public class MapLvlInterm {
             }
             bw.newLine();
         }
+
+        bw.write("PLAYER " + playerStart.x + " " + playerStart.y);
+        bw.newLine();
+        bw.write("PORTAL " + portal.x + " " + portal.y);
+        bw.newLine();
+
         bw.close();
-    }
-
-
-
-
-    public void MapLoad(String filename) throws IOException {
-        File matrix = new File("src/PaooGame/Tiles/" + filename);
-        BufferedReader br = new BufferedReader(new FileReader(matrix));
-
-        String[] size = br.readLine().split(" ");
-        int rows = Integer.parseInt(size[0]);
-        int columns = Integer.parseInt(size[1]);
-        tileMap = new int[rows][columns];
-
-        for (int i = 0; i < rows; i++) {
-            String[] line = br.readLine().split(" ");
-            for (int j = 0; j < columns; j++) {
-                tileMap[i][j] = Integer.parseInt(line[j]);
-            }
-        }
     }
 
     public int getWidth() { return width; }
@@ -162,5 +180,13 @@ public class MapLvlInterm {
 
     public int getTileWidth() {
         return LAB_TILE_WIDTH;
+    }
+
+    public static int getPlayerStartX() {
+        return playerStart.x;
+    }
+
+    public static int getPlayerStartY() {
+        return playerStart.y;
     }
 }

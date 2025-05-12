@@ -13,25 +13,32 @@ public class HeroTop extends Character {
     private BufferedImage image;
     private Camera camera;
 
+    private WalkAnimationTop walkAnim;
+    private float angle; // unghiul de mers
+
+
     public HeroTop(RefLinks refLink, float x, float y, Camera camera) {
-        super(refLink, x, y, Character.DEFAULT_CREATURE_WIDTH, Character.DEFAULT_CREATURE_HEIGHT);
+        super(refLink, x * 50, y * 50, Character.DEFAULT_CREATURE_WIDTH, Character.DEFAULT_CREATURE_HEIGHT);
         this.camera = camera;
         image = Assets.heroTop;
 
-        // coliziuni – opțional, dacă vei avea pereți sau obstacole
         normalBounds.x = 16;
         normalBounds.y = 16;
         normalBounds.width = 16;
         normalBounds.height = 32;
+
+        walkAnim = new WalkAnimationTop(100, Assets.heroTopWalk); // 100 ms intre frame-uri
     }
 
     @Override
     public void Update() {
         GetInput();
+        if (xMove != 0 || yMove != 0) {
+            walkAnim.Update();
+            angle = (float) Math.atan2(xMove, -yMove); // stabileste directia de mers
+        }
         MoveX();
         MoveY();
-
-        // poți adăuga aici logica de interacțiune cu powerups mai târziu
     }
 
     private void GetInput() {
@@ -53,7 +60,6 @@ public class HeroTop extends Character {
         int tileHeight = refLink.GetMapInterm().getTileHeight();
         int tileWidth = refLink.GetMapInterm().getTileWidth();
 
-        // Calculează poziția verticală a centrului caracterului în tile-uri
         int tileCenterY = (int)((y + (float) height / 2) / tileHeight);
 
         if (xMove > 0) { // se mișcă spre dreapta
@@ -89,7 +95,6 @@ public class HeroTop extends Character {
         int tileHeight = refLink.GetMapInterm().getTileHeight();
         int tileWidth = refLink.GetMapInterm().getTileWidth();
 
-        // Calculează poziția orizontală a centrului caracterului în tile-uri
         int tileCenterX = (int)((x + (float) width / 2) / tileWidth);
 
         if (yMove < 0) { // Se mișcă în sus
@@ -123,16 +128,18 @@ public class HeroTop extends Character {
 
     @Override
     public void Draw(Graphics g) {
-        g.drawImage(image,
-                (int)(x - camera.getX()),
-                (int)(y - camera.getY()),
-                width,
-                height,
-                null);
+        BufferedImage currentFrame = (xMove != 0 || yMove != 0) ? walkAnim.getCurrentFrame() : Assets.heroTop;
 
-        // pentru debug hitbox:
-        // g.setColor(Color.red);
-        // g.drawRect((int)(x + bounds.x - camera.getX()), (int)(y + bounds.y - camera.getY()), bounds.width, bounds.height);
+        Graphics2D g2d = (Graphics2D) g;
+        int drawX = (int)(x - camera.getX());
+        int drawY = (int)(y - camera.getY());
+
+        g2d.translate(drawX + width / 2, drawY + height / 2);
+        g2d.rotate(angle, 0, 0);
+        g2d.drawImage(currentFrame, -width / 2, -height / 2, width, height, null);
+        g2d.rotate(-angle, 0, 0);
+        g2d.translate(-drawX - width / 2, -drawY - height / 2);
+
     }
 
     @Override

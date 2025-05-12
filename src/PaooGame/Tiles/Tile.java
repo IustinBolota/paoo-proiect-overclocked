@@ -16,6 +16,7 @@ public class Tile
     public static Tile boxTile          = new BoxTile(4);      /*!< Dala de tip copac*/
     public static Tile rocketDownTile       = new RocketDownTile(5);
     public static Tile wall       = new WallTile(6);
+    public static Tile door       = new DoorTile(7);
         /// De remarcat ca urmatoarele dale sunt statice si publice. Acest lucru imi permite sa le am incarcate
         /// o singura data in memorie
         /*!< Dala de tip copac*/

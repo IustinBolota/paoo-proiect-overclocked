@@ -36,7 +36,7 @@ public class PlayStateLvlInterm extends State {
         System.out.println("Map width:"+ mapLvlInterm.getWidth()+"\nMap height:"+ mapLvlInterm.getHeight());
         ///Construieste eroul
         camera = new Camera(0, 0, refLink.GetWidth(), refLink.GetHeight(), 1.0);
-        hero = new HeroTop(refLink,100, (float) (refLink.GetHeight() / Tile.TILE_HEIGHT -10) * Tile.TILE_HEIGHT - (int) camera.getY(), camera);
+        hero = new HeroTop(refLink,MapLvlInterm.getPlayerStartX(), MapLvlInterm.getPlayerStartY(), camera);
 
         pauseMenu = new PauseMenu(refLink);
     }
@@ -56,9 +56,8 @@ public class PlayStateLvlInterm extends State {
         hero.Update();
 
         // Condiție de trecere la nivelul următor
-        if (hero.getTileinFront() == 3 || hero.getTileinFront() == 5) {
-            // Exemplu: trecere la nivelul 3 (dacă există)
-            // State.SetState(new PlayStateLvl3(refLink));
+        if (hero.getTileinFront() == 7) {
+            State.SetState(new PlayStateLvl3(refLink));
         }
 
         camera.setPosition((int) hero.GetX() - 100, (int) hero.GetY(), mapLvlInterm.getWidth(), mapLvlInterm.getHeight());
