@@ -13,7 +13,6 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.image.BufferStrategy;
 import java.io.IOException;
-import java.nio.Buffer;
 
 
 /*! \class Game
@@ -66,11 +65,6 @@ public class Game implements Runnable
     /// [ Ecran ] <---- * Front Buffer *  <------ * Middle Buffer * <----- * Back Buffer * <---- Draw()
     ///                 *              *          *               *        *             *
     ///                 ****************          *****************        ***************
-
-
-    public BufferStrategy getBs() {
-        return bs;
-    }
 
     private Graphics        g;          /*!< Referinta catre un context grafic.*/
 
@@ -156,7 +150,7 @@ public class Game implements Runnable
         refLink = new RefLinks(this);
         ///Definirea starilor programului
         menuState       = new MenuState(refLink);
-        //playState       = new PlayStateLvl1(refLink);
+        playState       = new PlayStateLvl1(refLink);
         settingsState   = new SettingsState(refLink);
         aboutState      = new AboutState(refLink);
         ///Seteaza starea implicita cu care va fi lansat programul in executie
@@ -331,7 +325,7 @@ public class Game implements Runnable
                     System.out.println("Canvas is present in window!");
                 }
 
-                wnd.GetCanvas().createBufferStrategy(3);
+                ///wnd.GetCanvas().createBufferStrategy(3);
 
                 return;
             }
@@ -365,11 +359,6 @@ public class Game implements Runnable
         }
         /// end operatie de desenare
 
-        if (bs == null) {
-            wnd.GetCanvas().createBufferStrategy(3);
-            bs = wnd.GetCanvas().getBufferStrategy();
-            return;
-        }
         /// Se afiseaza pe ecran
         bs.show();
 

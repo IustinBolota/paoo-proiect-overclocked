@@ -53,6 +53,8 @@ public class Assets
     public static BufferedImage[] slayerWalk;
     public static BufferedImage[] slayerAttack;
     public static BufferedImage bg_lvl3;
+    public static BufferedImage bulletUp;
+    public static BufferedImage bulletDown;
 
 
 
@@ -198,5 +200,7 @@ public class Assets
             slayerAttack[i] = ImageLoader.LoadImage("/textures/FinalEnemy/SlayerAttack"+img+".png");
         }
 
+        bulletUp = ImageLoader.LoadImage("/textures/Weapon/bullet_1.png");
+        bulletDown = ImageLoader.LoadImage("/textures/Weapon/bullet_3.png");
     }
 }
