@@ -4,10 +4,12 @@ import PaooGame.Graphics.Assets;
 import PaooGame.Graphics.Camera;
 import PaooGame.Items.*;
 import PaooGame.RefLinks;
+import PaooGame.UI.PauseMenu;
 
 import javax.sound.sampled.LineUnavailableException;
 import javax.sound.sampled.UnsupportedAudioFileException;
 import java.awt.*;
+import java.awt.event.KeyEvent;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -17,6 +19,7 @@ public class PlayStateLvl3 extends State{
     private WeaponFP hero;
     private FinalEnemy slayer;
     private ArrayList<Bullet> bullets;
+    private PauseMenu pauseMenu;
 
     public PlayStateLvl3(RefLinks refLink) {
         super(refLink);
@@ -25,28 +28,38 @@ public class PlayStateLvl3 extends State{
         slayer = new FinalEnemy(refLink, (float) refLink.GetWidth() /2, (float) refLink.GetHeight() / 2.5f, camera, hero);
         hero.setEnemy(slayer);
         bullets = new ArrayList<Bullet>();
+        pauseMenu = new PauseMenu(refLink);
     }
 
     @Override
     public void Update() throws UnsupportedAudioFileException, LineUnavailableException, IOException {
-        hero.Update();
-        slayer.Update();
-        for(int i=0; i<bullets.size(); i++){
-            Bullet bullet = bullets.get(i);
-            if(bullet.getShooter() == slayer && bullet.getBounds().intersects(hero.getBounds())){
-                bullet.setInactive();
-            }
-            if(bullet.getShooter() == hero && (bullet.getBounds().intersects(slayer.getBounds()) || bullet.GetY() <= (float) refLink.GetHeight() / 2)){
-                bullet.setInactive();
-            }
-            if(!bullet.isActive())
-            {
-                bullets.remove(bullet);
-                i--;
-            }
+        // apasare tasta Esc
+        if (refLink.GetKeyManager().esc) {
+            pauseMenu.togglePause();
+            refLink.GetKeyManager().keys[KeyEvent.VK_ESCAPE] = false;
         }
-        for(Bullet bullet : bullets){
-            bullet.Update();
+        if (pauseMenu.isPaused()) return;
+
+        if (!isPaused()) {
+            hero.Update();
+            slayer.Update();
+            for(int i=0; i<bullets.size(); i++){
+                Bullet bullet = bullets.get(i);
+                if(bullet.getShooter() == slayer && bullet.getBounds().intersects(hero.getBounds())){
+                    bullet.setInactive();
+                }
+                if(bullet.getShooter() == hero && (bullet.getBounds().intersects(slayer.getBounds()) || bullet.GetY() <= (float) refLink.GetHeight() / 2)){
+                    bullet.setInactive();
+                }
+                if(!bullet.isActive())
+                {
+                    bullets.remove(bullet);
+                    i--;
+                }
+            }
+            for(Bullet bullet : bullets){
+                bullet.Update();
+            }
         }
     }
 
@@ -60,9 +73,26 @@ public class PlayStateLvl3 extends State{
             bullet.Draw(g);
         }
         hero.Draw(g);
+
+        pauseMenu.Draw(g);
     }
 
     public void addBullet(Bullet bullet) {
         bullets.add(bullet);
+    }
+
+    public void onMouseClick(int x, int y) throws IOException {
+        PauseMenu.Action action = pauseMenu.handleMouseClick(x, y);
+        switch (action) {
+            case RESUME:
+                pauseMenu.togglePause();
+                break;
+            case RESTART:
+                State.SetState(new PlayStateLvl3(refLink));
+                break;
+            // case SAVE -> saveGame();
+            ///  TODO SAVE GAME
+        }
+
     }
 }

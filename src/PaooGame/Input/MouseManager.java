@@ -1,8 +1,6 @@
 package PaooGame.Input;
 
-import PaooGame.States.PlayStateLvl1;
-import PaooGame.States.PlayStateLvl2;
-import PaooGame.States.State;
+import PaooGame.States.*;
 
 import java.awt.*;
 import java.awt.event.MouseEvent;
@@ -42,6 +40,20 @@ public class MouseManager implements MouseListener, MouseMotionListener {
         if (State.GetState() instanceof PlayStateLvl2) {
             try {
                 ((PlayStateLvl2)State.GetState()).onMouseClick(mousePosition.x, mousePosition.y);
+            } catch (IOException ex) {
+                throw new RuntimeException(ex);
+            }
+        }
+        if (State.GetState() instanceof PlayStateLvlInterm) {
+            try {
+                ((PlayStateLvlInterm)State.GetState()).onMouseClick(mousePosition.x, mousePosition.y);
+            } catch (IOException ex) {
+                throw new RuntimeException(ex);
+            }
+        }
+        if (State.GetState() instanceof PlayStateLvl3) {
+            try {
+                ((PlayStateLvl3)State.GetState()).onMouseClick(mousePosition.x, mousePosition.y);
             } catch (IOException ex) {
                 throw new RuntimeException(ex);
             }
