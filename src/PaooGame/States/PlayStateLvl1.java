@@ -2,6 +2,7 @@ package PaooGame.States;
 
 
 import PaooGame.Game;
+import PaooGame.GameSaveManager;
 import PaooGame.Graphics.Assets;
 import PaooGame.Graphics.Camera;
 import PaooGame.Items.EnemyRifle;
@@ -14,6 +15,7 @@ import PaooGame.Tiles.Tile;
 import PaooGame.UI.GameOverPopup;
 import PaooGame.UI.HealthHeart;
 import PaooGame.UI.PauseMenu;
+import PaooGame.UI.SaveDialog;
 
 import javax.sound.sampled.LineUnavailableException;
 import javax.sound.sampled.UnsupportedAudioFileException;
@@ -286,9 +288,18 @@ public class PlayStateLvl1 extends State
             case RESTART:
                 State.SetState(new PlayStateLvl1(refLink));
                 break;
-            // case SAVE -> saveGame();
-            ///  TODO SAVE GAME
+            case SAVE:
+                String saveName = SaveDialog.promptForSaveName();
+                if (saveName != null && !saveName.trim().isEmpty()) {
+                    new GameSaveManager().saveGame(saveName, 1, hero.GetX(), hero.GetY(), hero.getHitsTaken());
+                }
+                break;
+
         }
 
+    }
+    public void loadHeroState(float x, float y, int hits) {
+        hero.SetPosition(x, y);
+        hero.setHitsTaken(hits);
     }
 }

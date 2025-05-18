@@ -7,6 +7,7 @@ import PaooGame.Maps.MapLvlInterm;
 import PaooGame.RefLinks;
 import PaooGame.Tiles.Tile;
 import PaooGame.Graphics.Camera;
+import PaooGame.UI.GameOverPopup;
 import PaooGame.UI.PauseMenu;
 
 import javax.sound.sampled.LineUnavailableException;
@@ -56,8 +57,11 @@ public class PlayStateLvlInterm extends State {
         hero.Update();
 
         // Condiție de trecere la nivelul următor
+            int tileFront = hero.getTileinFront();
+            System.out.println("Tile in front: " + tileFront);
         if (hero.getTileinFront() == 7) {
             State.SetState(new PlayStateLvl3(refLink));
+            return;
         }
 
         camera.setPosition((int) hero.GetX() - 100, (int) hero.GetY(), mapLvlInterm.getWidth(), mapLvlInterm.getHeight());
@@ -72,5 +76,21 @@ public class PlayStateLvlInterm extends State {
         hero.Draw(g);
 
         pauseMenu.Draw(g);
+    }
+
+    public void onMouseClick(int x, int y) throws IOException {
+
+
+        PauseMenu.Action action = pauseMenu.handleMouseClick(x, y);
+        switch (action) {
+            case RESUME:
+                pauseMenu.togglePause();
+                break;
+            case RESTART:
+                State.SetState(new PlayStateLvlInterm(refLink));
+                break;
+            // case SAVE -> saveGame();
+            ///  TODO SAVE GAME
+        }
     }
 }

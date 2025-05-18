@@ -15,12 +15,14 @@ public class HeroTop extends Character {
 
     private WalkAnimationTop walkAnim;
     private float angle; // unghiul de mers
+    private int dirX = 0, dirY = 0; // inițial: privește în sus
 
 
     public HeroTop(RefLinks refLink, float x, float y, Camera camera) {
         super(refLink, x * 50, y * 50, Character.DEFAULT_CREATURE_WIDTH, Character.DEFAULT_CREATURE_HEIGHT);
         this.camera = camera;
         image = Assets.heroTop;
+        this.life = maxHits;
 
         normalBounds.x = 16;
         normalBounds.y = 16;
@@ -45,14 +47,26 @@ public class HeroTop extends Character {
         xMove = 0;
         yMove = 0;
 
-        if (refLink.GetKeyManager().up)
+        if (refLink.GetKeyManager().up) {
             yMove = -speed;
-        if (refLink.GetKeyManager().down)
+            dirX = 0;
+            dirY = -1;
+        }
+        if (refLink.GetKeyManager().down) {
             yMove = speed;
-        if (refLink.GetKeyManager().left)
+            dirX = 0;
+            dirY = 1;
+        }
+        if (refLink.GetKeyManager().left) {
             xMove = -speed;
-        if (refLink.GetKeyManager().right)
+            dirX = -1;
+            dirY = 0;
+        }
+        if (refLink.GetKeyManager().right) {
             xMove = speed;
+            dirX = 1;
+            dirY = 0;
+        }
     }
 
     @Override
@@ -143,16 +157,33 @@ public class HeroTop extends Character {
     }
 
     @Override
-    public int getTileinFront(){
-        // Calculează noua poziție a caracterului pe axa X
-        int tileFront = (int)((x + width + xMove) / Tile.TILE_WIDTH);
-        int tileCenterY = (int)((y + (float) height / 2) / Tile.TILE_HEIGHT);
+    public int getTileinFront() {
+        int tileWidth = Tile.TILE_WIDTH;
+        int tileHeight = Tile.TILE_HEIGHT;
 
-        // Verifică dacă tile-ul din fața caracterului este valid și dacă nu este solid
-        Tile tileInFront = refLink.GetMapInterm().GetTile(tileFront, tileCenterY);
+        int tileX = 0;
+        int tileY = 0;
 
-        if(tileInFront != null)
+        if (dirX == 1) { // Dreapta
+            tileX = (int)((x + width + 1) / tileWidth);
+            tileY = (int)((y + (float) height / 2) / tileHeight);
+        } else if (dirX == -1) { // Stânga
+            tileX = (int)((x - 1) / tileWidth);
+            tileY = (int)((y + (float) height / 2) / tileHeight);
+        } else if (dirY == 1) { // Jos
+            tileX = (int)((x + (float) width / 2) / tileWidth);
+            tileY = (int)((y + height + 1) / tileHeight);
+        } else if (dirY == -1) { // Sus
+            tileX = (int)((x + (float) width / 2) / tileWidth);
+            tileY = (int)((y - 1) / tileHeight);
+        }
+
+        Tile tileInFront = refLink.GetMapInterm().GetTile(tileX, tileY);
+        if (tileInFront != null) {
             return tileInFront.GetId();
+        }
         return 0;
     }
+
+
 }

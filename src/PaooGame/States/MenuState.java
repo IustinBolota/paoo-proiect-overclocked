@@ -1,7 +1,9 @@
 package PaooGame.States;
 
+import PaooGame.GameSaveManager;
 import PaooGame.Graphics.Assets;
 import PaooGame.RefLinks;
+import PaooGame.UI.LoadDialog;
 
 import javax.swing.*;
 import java.awt.*;
@@ -132,9 +134,22 @@ public class MenuState extends State {
         button.addActionListener(e -> {
             if ("New Game".equals(text)) {
                 try {
+                    State.SetState(new PlayStateLvl1(refLink));
                     startGame();
                 } catch (IOException ex) {
                     throw new RuntimeException("Eroare la inițializarea jocului: " + ex.getMessage());
+                }
+            }
+            if ("Load Game".equals(text)) {
+                try {
+                    GameSaveManager manager = new GameSaveManager();
+                    String loadName = LoadDialog.promptForLoadName(manager.getSaveNames());
+                    if (loadName != null) {
+                        loadGameAndStart(loadName);
+                        //startGame();
+                    }
+                } catch (IOException ex) {
+                    throw new RuntimeException("Eroare la încărcarea jocului: " + ex.getMessage());
                 }
             }
         });
@@ -144,7 +159,7 @@ public class MenuState extends State {
 
     private void startGame() throws IOException {
         cleanUpUI();
-        State.SetState(new PlayStateLvlInterm(refLink));
+        //State.SetState(new PlayStateLvl1(refLink));
 
         JFrame frame = refLink.GetWindowFrame();
         Canvas canvas = (Canvas) refLink.GetGame().GetCanvas();
@@ -186,6 +201,64 @@ public class MenuState extends State {
         } catch (Exception e) {
             System.err.println("Font custom esuat, folosesc fallback.");
             return new Font("SansSerif", Font.PLAIN, (int) size);
+        }
+    }
+
+    private void loadGameAndStart(String loadName) throws IOException {
+        GameSaveManager manager = new GameSaveManager();
+        GameSaveManager.SavedGame saved = manager.loadGame(loadName);
+        if (saved != null) {
+            // Curățăm UI-ul actual (depinde de cum e implementarea ta)
+            cleanUpUI();
+
+            if(saved.level==1) {
+                // Creează noul PlayState cu datele încărcate
+                PlayStateLvl1 newState = new PlayStateLvl1(refLink);
+                newState.loadHeroState(saved.heroX, saved.heroY, saved.hitsTaken);
+                // Setează noua stare
+                State.SetState(newState);
+            }
+
+            if(saved.level==2) {
+                // Creează noul PlayState cu datele încărcate
+                PlayStateLvl2 newState = new PlayStateLvl2(refLink);
+                newState.loadHeroState(saved.heroX, saved.heroY, saved.hitsTaken);
+                // Setează noua stare
+                State.SetState(newState);
+            }
+
+            if(saved.level==3) {
+                // Creează noul PlayState cu datele încărcate
+                PlayStateLvl3 newState = new PlayStateLvl3(refLink);
+                newState.loadHeroState(saved.heroX, saved.heroY, saved.hitsTaken);
+                // Setează noua stare
+                State.SetState(newState);
+            }
+
+
+
+            // Modificăm UI-ul JFrame să afișeze canvas-ul jocului
+            JFrame frame = refLink.GetWindowFrame();
+            Canvas canvas = (Canvas) refLink.GetGame().GetCanvas();
+
+            frame.setContentPane(new JPanel(new BorderLayout()));
+            frame.getContentPane().add(canvas, BorderLayout.CENTER);
+            frame.pack();
+            frame.revalidate();
+            frame.repaint();
+
+            SwingUtilities.invokeLater(() -> {
+                if (canvas.isDisplayable()) {
+                    canvas.createBufferStrategy(3);
+                } else {
+                    System.err.println("Canvas nu este afișabil!");
+                }
+            });
+
+            frame.requestFocusInWindow();
+            canvas.requestFocusInWindow();
+        } else {
+            JOptionPane.showMessageDialog(null, "Salvarea selectată nu a putut fi încărcată.");
         }
     }
 }

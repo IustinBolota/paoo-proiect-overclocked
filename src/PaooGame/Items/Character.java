@@ -210,6 +210,7 @@ public abstract class Character extends Item
 
     public void takeHit() {
         hitsTaken++;
+        life--;
         if (hitsTaken >= maxHits) {
             alive = false;
         }
@@ -229,6 +230,23 @@ public abstract class Character extends Item
 
     public void setCanMove(boolean value){
         canMove = value;
+    }
+
+    public int getHealth() {
+        return life;
+    }
+
+    public void SetPosition(float x, float y) {
+        this.x = x;
+        this.y=y;
+    }
+
+    public void setHealth(int health) {
+        this.life = health;
+    }
+
+    public void setHitsTaken(int hits) {
+        this.hitsTaken = hits;
     }
 }
 

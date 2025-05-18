@@ -1,5 +1,6 @@
 package PaooGame.States;
 
+import PaooGame.GameSaveManager;
 import PaooGame.Graphics.Assets;
 import PaooGame.Graphics.Camera;
 import PaooGame.Items.*;
@@ -7,6 +8,7 @@ import PaooGame.RefLinks;
 import PaooGame.UI.HealthHeart;
 import PaooGame.UI.GameOverPopup;
 import PaooGame.UI.PauseMenu;
+import PaooGame.UI.SaveDialog;
 
 import javax.sound.sampled.LineUnavailableException;
 import javax.sound.sampled.UnsupportedAudioFileException;
@@ -29,7 +31,7 @@ public class PlayStateLvl2 extends State{
     private long spawnCooldownAsteroids = 1000; // în milisecunde
     private long lastSpawnTimeEnemies = 0;
     private long spawnCooldownEnemies = 2000; // în milisecunde
-    private long gameTime = 10000;
+    private long gameTime = 30000;
     private long startTime;
 
     private HealthHeart healthBar;
@@ -72,7 +74,7 @@ public class PlayStateLvl2 extends State{
             heroRocket.Update();
             long currentTime = System.currentTimeMillis();
             if(currentTime - startTime >= gameTime){
-                State.SetState(new PlayStateLvl3(refLink));
+                State.SetState(new PlayStateLvlInterm(refLink));
                 return;
             }
             if (currentTime - lastSpawnTimeAsteroids >= spawnCooldownAsteroids) {
@@ -308,8 +310,16 @@ public class PlayStateLvl2 extends State{
             case RESTART:
                 State.SetState(new PlayStateLvl2(refLink));
                 break;
-            // case SAVE -> saveGame();
-            ///  TODO SAVE GAME
+            case SAVE :String saveName = SaveDialog.promptForSaveName();
+                if (saveName != null && !saveName.trim().isEmpty()) {
+                    new GameSaveManager().saveGame(saveName, 2, heroRocket.GetX(), heroRocket.GetY(), heroRocket.getHitsTaken());
+                }
+                break;
         }
+    }
+
+    public void loadHeroState(float heroX, float heroY, int hits) {
+        heroRocket.SetPosition(heroX, heroY);
+        heroRocket.setHitsTaken(hits);
     }
 }
