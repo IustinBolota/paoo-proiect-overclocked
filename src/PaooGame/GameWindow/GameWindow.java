@@ -33,9 +33,9 @@ public class GameWindow
          */
     public GameWindow(String title, int width, int height){
         wndTitle    = title;    /*!< Retine titlul ferestrei.*/
-        Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
-        wndWidth = screenSize.width;
-        wndHeight = screenSize.height;
+        ///Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
+        wndWidth = 1500;
+        wndHeight = 800;
         wndFrame    = null;     /*!< Fereastra nu este construita.*/
     }
 

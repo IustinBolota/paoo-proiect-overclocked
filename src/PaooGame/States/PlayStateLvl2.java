@@ -12,10 +12,12 @@ import PaooGame.UI.SaveDialog;
 
 import javax.sound.sampled.LineUnavailableException;
 import javax.sound.sampled.UnsupportedAudioFileException;
+import javax.swing.*;
 import java.awt.*;
 import java.awt.event.KeyEvent;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 
 public class PlayStateLvl2 extends State{
@@ -52,6 +54,12 @@ public class PlayStateLvl2 extends State{
         asteroid_explosions = new ArrayList<Explosion>();
         enemies = new ArrayList<EnemyRocket>();
 
+        GameSaveManager gsm = new GameSaveManager();
+        ArrayList<EnemyRocket> loadedEnemies = gsm.loadRockets(refLink.getSaveName(), 2, refLink, camera, heroRocket);
+        enemies.addAll(loadedEnemies);
+        ArrayList<Asteroid> loadedAsteroids = gsm.loadAsterois(refLink.getSaveName(), 2, refLink, camera, heroRocket);
+        asteroids.addAll(loadedAsteroids);
+        
         healthBar = new HealthHeart(heroRocket, 5);
         enemies_destructions = new ArrayList<Explosion>();
         gameOverPopup = new GameOverPopup(refLink);
@@ -269,8 +277,8 @@ public class PlayStateLvl2 extends State{
 
         int randomX = minX + (int)(Math.random() * (maxX - minX));
         int y = (int) camera.getY() - 100; // apare deasupra ferestrei
-
-        Asteroid asteroid = new Asteroid(refLink, randomX, y, 100, 100, camera, heroRocket.GetX(), heroRocket.GetY(), heroRocket);
+        Factory factory = new EnemyFactory();
+        Asteroid asteroid = (Asteroid) factory.createEnemy("Asteroid" ,refLink, randomX, y, camera, heroRocket);
         asteroids.add(asteroid);
     }
 
@@ -281,7 +289,8 @@ public class PlayStateLvl2 extends State{
         int randomX = minX + (int)(Math.random() * (maxX - minX));
         int y = (int) camera.getY() + refLink.GetHeight() + 100; // apare deasupra ferestrei
 
-        EnemyRocket enemy = new EnemyRocket(refLink, randomX, y, 80, 80, camera, heroRocket);
+        Factory factory = new EnemyFactory();
+        EnemyRocket enemy = (EnemyRocket) factory.createEnemy("EnemyRocket", refLink, randomX, y,camera, heroRocket);
         enemies.add(enemy);
     }
 
@@ -310,9 +319,28 @@ public class PlayStateLvl2 extends State{
             case RESTART:
                 State.SetState(new PlayStateLvl2(refLink));
                 break;
-            case SAVE :String saveName = SaveDialog.promptForSaveName();
+            case SAVE :String saveName = refLink.getSaveName();
                 if (saveName != null && !saveName.trim().isEmpty()) {
-                    new GameSaveManager().saveGame(saveName, 2, heroRocket.GetX(), heroRocket.GetY(), heroRocket.getHitsTaken());
+                    GameSaveManager gsm = new GameSaveManager();
+                    gsm.saveGame(saveName, 2, heroRocket.GetX(), heroRocket.GetY(), heroRocket.getHitsTaken());
+
+                    ArrayList<EnemyRocket> aliveRockets = new ArrayList<>();
+                    for (EnemyRocket enemy : enemies) {
+                        if (enemy.isAlive() && !enemy.isExploding()) {
+                            aliveRockets.add(enemy);
+                        }
+                    }
+                    gsm.saveRockets(saveName, 2, aliveRockets);
+
+                    ArrayList<Asteroid> aliveAsteroids = new ArrayList<>();
+                    for (Asteroid enemy : asteroids) {
+                        if (enemy.isAlive() && !enemy.isExploding()) {
+                            aliveAsteroids.add(enemy);
+                        }
+                    }
+                    gsm.saveAsteroids(saveName, 2, aliveAsteroids);
+
+                    JOptionPane.showMessageDialog(null, "Joc salvat cu succes!", "Salvare", JOptionPane.INFORMATION_MESSAGE);
                 }
                 break;
         }

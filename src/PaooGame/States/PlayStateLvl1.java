@@ -5,10 +5,7 @@ import PaooGame.Game;
 import PaooGame.GameSaveManager;
 import PaooGame.Graphics.Assets;
 import PaooGame.Graphics.Camera;
-import PaooGame.Items.EnemyRifle;
-import PaooGame.Items.Explosion;
-import PaooGame.Items.Hero;
-import PaooGame.Items.RifleShot;
+import PaooGame.Items.*;
 import PaooGame.Maps.MapLvl1;
 import PaooGame.RefLinks;
 import PaooGame.Tiles.Tile;
@@ -19,11 +16,13 @@ import PaooGame.UI.SaveDialog;
 
 import javax.sound.sampled.LineUnavailableException;
 import javax.sound.sampled.UnsupportedAudioFileException;
+import javax.swing.*;
 import java.awt.*;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Arrays;
 
 /*! \class public class PlayStateLvl1 extends State
     \brief Implementeaza/controleaza jocul.
@@ -33,7 +32,7 @@ public class PlayStateLvl1 extends State
     private Hero hero;  /*!< Referinta catre obiectul animat erou (controlat de utilizator).*/
     private MapLvl1 mapLvl1;    /*!< Referinta catre harta curenta.*/
     private Camera camera;
-    private EnemyRifle[] enemies_r;    /*!< Referinta catre obiectul animat EnemyRifle.*/
+    ArrayList<EnemyRifle> enemies_r;   /*!< Referinta catre obiectul animat EnemyRifle.*/
     private ArrayList<RifleShot> bullets;
     private ArrayList<Explosion> explosions = new ArrayList<>();
 
@@ -61,12 +60,13 @@ public class PlayStateLvl1 extends State
         ///Construieste eroul
         camera = new Camera(0, 0, refLink.GetWidth(), refLink.GetHeight(), 1.0);
         hero = new Hero(refLink,100, (float) (refLink.GetHeight() / Tile.TILE_HEIGHT -10) * Tile.TILE_HEIGHT - (int) camera.getY(), camera);
-        enemies_r = new EnemyRifle[4];
         bullets = new ArrayList<>();
-        enemies_r[0] = new EnemyRifle(refLink, 300, (float) (refLink.GetHeight() / Tile.TILE_HEIGHT -10) * Tile.TILE_HEIGHT - (int) camera.getY(), camera, hero.getX(), hero.getY());
-        enemies_r[1] = new EnemyRifle(refLink, 25 * Tile.TILE_WIDTH, (float) (refLink.GetHeight() / Tile.TILE_HEIGHT -13) * Tile.TILE_HEIGHT - (int) camera.getY(), camera, hero.getX(), hero.getY());
-        enemies_r[2] = new EnemyRifle(refLink, 40 * Tile.TILE_WIDTH, (float) (refLink.GetHeight() / Tile.TILE_HEIGHT -9) * Tile.TILE_HEIGHT - (int) camera.getY(), camera, hero.getX(), hero.getY());
-        enemies_r[3] = new EnemyRifle(refLink, 80 * Tile.TILE_WIDTH, (float) (refLink.GetHeight() / Tile.TILE_HEIGHT -10) * Tile.TILE_HEIGHT - (int) camera.getY(), camera, hero.getX(), hero.getY());
+//
+        enemies_r = new ArrayList<>();
+        GameSaveManager gsm = new GameSaveManager();
+        ArrayList<EnemyRifle> loadedEnemies = gsm.loadEnemies(refLink.getSaveName(), 1, refLink, camera, hero);
+// Golește lista curentă și adaugă toți inamicii încărcați
+        enemies_r.addAll(loadedEnemies.isEmpty() ? getDefaultEnemies() : loadedEnemies);
 
         gameOverPopup = new GameOverPopup(refLink);
         pauseMenu = new PauseMenu(refLink);
@@ -176,14 +176,15 @@ public class PlayStateLvl1 extends State
                 }
             }
 
-            for (int i = 0; i < enemies_r.length; i++) {
-                EnemyRifle enemy = enemies_r[i];
+            for (int i = 0; i < enemies_r.size(); i++) {
+                EnemyRifle enemy = enemies_r.get(i);
                 if (!enemy.isAlive() && enemy.isExploding()) {
-                    // scot inamicul dupa ce a terminat explozia
                     removeEnemy(enemy);
-                    break; // sa nu se strice array-ul in timp ce se itereaza
+                    break;
                 }
             }
+
+
 
             // eroul cade in gol
             if (hero.GetY() > 1000) {
@@ -206,13 +207,10 @@ public class PlayStateLvl1 extends State
     }
 
     private void removeEnemy(EnemyRifle enemy) {
-        for(int i = 0; i < enemies_r.length; i++) {
-            if(enemies_r[i] == enemy) {
+        for(EnemyRifle elem : enemies_r) {
+            if(elem == enemy) {
                 // elimina inamicul din array
-                EnemyRifle[] newArray = new EnemyRifle[enemies_r.length - 1];
-                System.arraycopy(enemies_r, 0, newArray, 0, i);
-                System.arraycopy(enemies_r, i+1, newArray, i, enemies_r.length - i - 1);
-                enemies_r = newArray;
+                enemies_r.remove(elem);
                 break;
             }
         }
@@ -289,9 +287,21 @@ public class PlayStateLvl1 extends State
                 State.SetState(new PlayStateLvl1(refLink));
                 break;
             case SAVE:
-                String saveName = SaveDialog.promptForSaveName();
+                String saveName = refLink.getSaveName();
                 if (saveName != null && !saveName.trim().isEmpty()) {
-                    new GameSaveManager().saveGame(saveName, 1, hero.GetX(), hero.GetY(), hero.getHitsTaken());
+                    GameSaveManager gsm = new GameSaveManager();
+                    gsm.saveGame(saveName, 1, hero.GetX(), hero.GetY(), hero.getHitsTaken());
+
+                    // Filtrare inamici vii
+                    ArrayList<EnemyRifle> aliveEnemies = new ArrayList<>();
+                    for (EnemyRifle enemy : enemies_r) {
+                        if (enemy.isAlive() && !enemy.isExploding()) {
+                            aliveEnemies.add(enemy);
+                        }
+                    }
+                    gsm.saveEnemies(saveName, 1, aliveEnemies);
+
+                    JOptionPane.showMessageDialog(null, "Joc salvat cu succes!", "Salvare", JOptionPane.INFORMATION_MESSAGE);
                 }
                 break;
 
@@ -301,5 +311,19 @@ public class PlayStateLvl1 extends State
     public void loadHeroState(float x, float y, int hits) {
         hero.SetPosition(x, y);
         hero.setHitsTaken(hits);
+    }
+
+    private ArrayList<EnemyRifle> getDefaultEnemies() {
+        ArrayList<EnemyRifle> enemies = new ArrayList<>();
+        Factory factory = new EnemyFactory();
+        enemies.add((EnemyRifle) factory.createEnemy("EnemyRifle", refLink, 300, calculateY(), camera, hero));
+        enemies.add((EnemyRifle) factory.createEnemy("EnemyRifle",refLink, 25 * Tile.TILE_WIDTH, calculateY() - 3 * Tile.TILE_HEIGHT, camera, hero));
+        enemies.add((EnemyRifle) factory.createEnemy("EnemyRifle", refLink, 40 * Tile.TILE_WIDTH, (float) (refLink.GetHeight() / Tile.TILE_HEIGHT -9) * Tile.TILE_HEIGHT - (int) camera.getY(), camera, hero));
+        enemies.add((EnemyRifle) factory.createEnemy("EnemyRifle", refLink, 80 * Tile.TILE_WIDTH, (float) (refLink.GetHeight() / Tile.TILE_HEIGHT -10) * Tile.TILE_HEIGHT - (int) camera.getY(), camera, hero));
+        return enemies;
+    }
+
+    private float calculateY() {
+        return (float) (refLink.GetHeight() / Tile.TILE_HEIGHT - 10) * Tile.TILE_HEIGHT - (int) camera.getY();
     }
 }

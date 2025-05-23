@@ -124,4 +124,9 @@ public class EnemyRocket extends Character{
         exploding = value;
     }
 
+    @Override
+    public String getType(){
+        return "EnemyRocket";
+    }
+
 }

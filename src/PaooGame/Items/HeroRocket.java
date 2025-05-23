@@ -126,6 +126,11 @@ public class HeroRocket extends Character{
         //g.fillRect((int)(x + bounds.x - camera.getX()), (int)(y + bounds.y - camera.getY()), bounds.width, bounds.height);
     }
 
+    @Override
+    public String getType() {
+        return "HeroRocket";
+    }
+
     public void takeHit() {
         hitsTaken++;
         if (hitsTaken >= maxHits) {

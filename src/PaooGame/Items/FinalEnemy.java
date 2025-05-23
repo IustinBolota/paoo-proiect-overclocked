@@ -102,6 +102,11 @@ public class FinalEnemy extends Character{
 //        g.fillRect((int)(x + bounds.x), (int)(y + bounds.y), bounds.width, bounds.height);
     }
 
+    @Override
+    public String getType() {
+        return "FinalEnemy";
+    }
+
     public boolean canShootNow() {
         long currentTime = System.currentTimeMillis();
         if (currentTime - lastShotTime >= shotCooldown) {

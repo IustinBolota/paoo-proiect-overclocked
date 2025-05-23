@@ -62,7 +62,7 @@ public class EnemyRifle extends Character
         super(refLink, x,y, Character.DEFAULT_CREATURE_WIDTH, Character.DEFAULT_CREATURE_HEIGHT);
         this.camera = camera;
         this.xStart = x;
-        this.xEnd = x+ 6* Tile.TILE_WIDTH;
+        this.xEnd = xStart+ 5* Tile.TILE_WIDTH;
         this.heroX = heroX;
         this.heroY = heroY;
         this.speed = 1.0f;
@@ -235,4 +235,15 @@ public class EnemyRifle extends Character
     public void setExploding(boolean exploding) {
         this.exploding = exploding;
     }
+
+    @Override
+    public String getType() {
+        return "EnemyRifle";
+    }
+
+    public void setxStart(float val){ xStart = val; }
+
+    public void setxEnd(){ this.xEnd = xStart+ 5* Tile.TILE_WIDTH;}
+
+    public float getxStart(){ return xStart; }
 }

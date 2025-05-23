@@ -134,8 +134,12 @@ public class MenuState extends State {
         button.addActionListener(e -> {
             if ("New Game".equals(text)) {
                 try {
-                    State.SetState(new PlayStateLvl1(refLink));
-                    startGame();
+                    String saveName = promptSaveName();
+                    if (saveName != null) {
+                        refLink.setSaveName(saveName); // setăm în RefLinks
+                        State.SetState(new PlayStateLvl1(refLink));
+                        startGame();
+                    }
                 } catch (IOException ex) {
                     throw new RuntimeException("Eroare la inițializarea jocului: " + ex.getMessage());
                 }
@@ -145,6 +149,7 @@ public class MenuState extends State {
                     GameSaveManager manager = new GameSaveManager();
                     String loadName = LoadDialog.promptForLoadName(manager.getSaveNames());
                     if (loadName != null) {
+                        refLink.setSaveName(loadName);
                         loadGameAndStart(loadName);
                         //startGame();
                     }
@@ -208,7 +213,7 @@ public class MenuState extends State {
         GameSaveManager manager = new GameSaveManager();
         GameSaveManager.SavedGame saved = manager.loadGame(loadName);
         if (saved != null) {
-            // Curățăm UI-ul actual (depinde de cum e implementarea ta)
+            // Curățăm UI-ul actual
             cleanUpUI();
 
             if(saved.level==1) {
@@ -260,5 +265,17 @@ public class MenuState extends State {
         } else {
             JOptionPane.showMessageDialog(null, "Salvarea selectată nu a putut fi încărcată.");
         }
+    }
+
+    private String promptSaveName() {
+        String name = JOptionPane.showInputDialog(null, "Introdu numele salvarii:", "New Game", JOptionPane.PLAIN_MESSAGE);
+        if (name != null) {
+            name = name.trim();
+            if (!name.isEmpty()) {
+                return name;
+            }
+        }
+        JOptionPane.showMessageDialog(null, "Numele salvarii nu poate fi gol!", "Eroare", JOptionPane.ERROR_MESSAGE);
+        return null;
     }
 }

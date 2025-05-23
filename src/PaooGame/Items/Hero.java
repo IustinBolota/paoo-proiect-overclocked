@@ -208,6 +208,11 @@ public class Hero extends Character
         //g.fillRect((int)(x + bounds.x - camera.getX()), (int)(y + bounds.y - camera.getY()), bounds.width, bounds.height);
     }
 
+    @Override
+    public String getType() {
+        return "Hero";
+    }
+
 
     /*! \fn public boolean canShootNow()
         \brief Returneaza true daca eroul poate sa traga(a trecut timpul de cooldown dupa ultimul glont tras).
