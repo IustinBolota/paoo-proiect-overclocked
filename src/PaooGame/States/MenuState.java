@@ -137,7 +137,7 @@ public class MenuState extends State {
                     String saveName = promptSaveName();
                     if (saveName != null) {
                         refLink.setSaveName(saveName); // setăm în RefLinks
-                        State.SetState(new PlayStateLvl1(refLink));
+                        State.SetState(new PlayStateLvl3(refLink));
                         startGame();
                     }
                 } catch (IOException ex) {

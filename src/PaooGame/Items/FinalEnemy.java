@@ -30,6 +30,8 @@ public class FinalEnemy extends Character{
     private List<Bullet> bullets = new ArrayList<>();
     private long lastShotTime = 0;        // Timpul ultimei trageri
     private long shotCooldown = 400;     // Cooldown de 1000ms = 1s
+    private boolean dying = false;
+
 
     public FinalEnemy(RefLinks refLink, float x, float y, Camera camera, Character hero) {
         super(refLink, x, y, (int) (refLink.GetWidth()/2.5), (int) (refLink.GetHeight()/2.5));
@@ -39,6 +41,8 @@ public class FinalEnemy extends Character{
         this.xEnd = refLink.GetWidth() - width;
         this.speed = 1.0f;
         this.hero=hero;
+        this.maxHits=20;
+        this.life=maxHits;
 
         ///Stabilieste pozitia relativa si dimensiunea dreptunghiului de coliziune, starea implicita(normala)
         normalBounds.x = this.width/4;
@@ -114,5 +118,13 @@ public class FinalEnemy extends Character{
             return true;
         }
         return false;
+    }
+
+    public boolean isDying(){
+        return dying;
+    }
+
+    public void setDying(boolean value){
+        dying=value;
     }
 }

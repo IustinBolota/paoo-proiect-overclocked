@@ -52,6 +52,7 @@ public class Assets
     public static BufferedImage slayerIdle;
     public static BufferedImage[] slayerWalk;
     public static BufferedImage[] slayerAttack;
+    public static BufferedImage[] slayerDying;
     public static BufferedImage bg_lvl3;
     public static BufferedImage heroTop;
     public static BufferedImage wall;
@@ -216,5 +217,10 @@ public class Assets
 
         door = ImageLoader.LoadImage("/textures/enemy_door.png");
 
+        slayerDying = new BufferedImage[4];
+        for(int i=0; i<4; i++) {
+            int img=i+1;
+            slayerDying[i] = ImageLoader.LoadImage("/textures/FinalEnemy/SlayerDeath" + img + ".png");
+        }
     }
 }

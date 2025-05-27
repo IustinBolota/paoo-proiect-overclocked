@@ -31,7 +31,8 @@ public class WeaponFP extends Character{
         this.camera = camera;
         ///Seteaza imaginea de start a eroului
         image = Assets.weaponIdle;
-
+        this.maxHits = 50;
+        this.life=maxHits;
         normalBounds.x = this.width/4;
         normalBounds.y = this.height / 6 * 5;
         normalBounds.width = width / 2;

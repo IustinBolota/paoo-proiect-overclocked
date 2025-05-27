@@ -59,6 +59,7 @@ public class Hero extends Character
         normalBounds.width = 16;
         normalBounds.height = 32;
 
+        this.maxHits=9;
         this.life = maxHits;
 
             ///Stabilieste pozitia relativa si dimensiunea dreptunghiului de coliziune, starea de atac

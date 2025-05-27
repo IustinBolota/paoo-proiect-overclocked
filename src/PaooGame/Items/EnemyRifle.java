@@ -61,6 +61,8 @@ public class EnemyRifle extends Character
         ///Apel al constructorului clasei de baza
         super(refLink, x,y, Character.DEFAULT_CREATURE_WIDTH, Character.DEFAULT_CREATURE_HEIGHT);
         this.camera = camera;
+        this.maxHits = 3;
+        this.life = this.maxHits;
         this.xStart = x;
         this.xEnd = xStart+ 5* Tile.TILE_WIDTH;
         this.heroX = heroX;

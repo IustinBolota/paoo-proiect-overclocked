@@ -38,6 +38,7 @@ public class EnemyRocket extends Character{
         this.target = target;
         speed = 1.0f;
         yMove = -speed;
+        this.life=maxHits;
         ///Stabilieste pozitia relativa si dimensiunea dreptunghiului de coliziune, starea implicita(normala)
         normalBounds.x = 16;
         normalBounds.y = 16;
