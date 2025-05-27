@@ -2,6 +2,8 @@ package PaooGame.Input;
 
 import PaooGame.States.*;
 
+import javax.sound.sampled.LineUnavailableException;
+import javax.sound.sampled.UnsupportedAudioFileException;
 import java.awt.*;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
@@ -54,7 +56,7 @@ public class MouseManager implements MouseListener, MouseMotionListener {
         if (State.GetState() instanceof PlayStateLvlInterm) {
             try {
                 ((PlayStateLvlInterm)State.GetState()).onMouseClick(mousePosition.x, mousePosition.y);
-            } catch (IOException ex) {
+            } catch (IOException | UnsupportedAudioFileException | LineUnavailableException ex) {
                 throw new RuntimeException(ex);
             }
         }

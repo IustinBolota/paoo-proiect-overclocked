@@ -26,6 +26,9 @@ public class WeaponFP extends Character{
     private List<Bullet> bullets = new ArrayList<>();
     private Character enemy = null;
 
+    private double health = 10;
+    private int hitsTaken = 0;
+
     public WeaponFP(RefLinks refLink, float x, float y, Camera camera) {
         super(refLink, x,y, refLink.GetWidth()/2, refLink.GetHeight()/2);
         this.camera = camera;
@@ -97,6 +100,16 @@ public class WeaponFP extends Character{
         }
     }
 
+    public void takeDamage(double amount) {
+        health -= amount;
+        hitsTaken++;
+        if (health <= 0) {
+            // moare
+            System.out.println("Hero died!");
+            // Poți activa gameOverPopup aici sau notifici PlayState
+        }
+    }
+
     @Override
     public void Draw(Graphics g) {
         g.drawImage(image,
@@ -121,5 +134,11 @@ public class WeaponFP extends Character{
 
     public void setEnemy(Character character){
         this.enemy = character;
+    }
+    public double GetHealth() { return health; }
+    public int getHitsTaken() { return hitsTaken; }
+    public void setHitsTaken(int hits) { hitsTaken = hits; }
+    public boolean isAlive() {
+        return !(health <= 0);
     }
 }

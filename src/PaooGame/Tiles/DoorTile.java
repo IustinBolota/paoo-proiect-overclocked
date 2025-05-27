@@ -17,6 +17,6 @@ public class DoorTile extends Tile
         /// Apel al constructorului clasei de baza
         super(Assets.door, id);
         Tile.tiles[id] = this;
-        solid = true;
+        solid = false;
     }
 }

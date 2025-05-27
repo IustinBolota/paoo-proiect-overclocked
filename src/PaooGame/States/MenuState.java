@@ -5,6 +5,8 @@ import PaooGame.Graphics.Assets;
 import PaooGame.RefLinks;
 import PaooGame.UI.LoadDialog;
 
+import javax.sound.sampled.LineUnavailableException;
+import javax.sound.sampled.UnsupportedAudioFileException;
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionEvent;
@@ -134,10 +136,14 @@ public class MenuState extends State {
         button.addActionListener(e -> {
             if ("New Game".equals(text)) {
                 try {
-                    State.SetState(new PlayStateLvl1(refLink));
+                    State.SetState(new PlayStateLvlInterm(refLink));
                     startGame();
                 } catch (IOException ex) {
                     throw new RuntimeException("Eroare la inițializarea jocului: " + ex.getMessage());
+                } catch (UnsupportedAudioFileException ex) {
+                    throw new RuntimeException(ex);
+                } catch (LineUnavailableException ex) {
+                    throw new RuntimeException(ex);
                 }
             }
             if ("Load Game".equals(text)) {

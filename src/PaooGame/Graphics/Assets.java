@@ -59,6 +59,10 @@ public class Assets
     public static BufferedImage bulletDown;
     public static BufferedImage[] heroTopWalk;
     public static BufferedImage door;
+    public static BufferedImage[] potions;
+    public static BufferedImage[] healthbar_hero;
+    public static BufferedImage[] healthbar_enemy;
+    public static BufferedImage dungeon;
 
 
 
@@ -216,5 +220,19 @@ public class Assets
 
         door = ImageLoader.LoadImage("/textures/enemy_door.png");
 
+        SpriteSheet potions_bg = new SpriteSheet(ImageLoader.LoadImage("/textures/potions.png"), 16, 16);
+        potions = new BufferedImage[2];
+        potions[0] = potions_bg.crop(1,1); // pt damage luat mai putin
+        potions[1] = potions_bg.crop(2, 0); // pt damage mai mare de catre inamic
+
+        SpriteSheet sheet_healthbars = new SpriteSheet(ImageLoader.LoadImage("/textures/healthbars.png"), 16, 48);
+        healthbar_hero = new BufferedImage[10];
+        healthbar_enemy = new BufferedImage[10];
+        for (int i = 0; i < 10; i++) {
+            healthbar_hero[i] = sheet_healthbars.crop(0, i);
+            healthbar_enemy[i] = sheet_healthbars.crop(1, i);
+        }
+
+        dungeon = ImageLoader.LoadImage("/textures/dungeon_2.png");
     }
 }

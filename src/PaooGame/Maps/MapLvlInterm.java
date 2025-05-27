@@ -69,12 +69,12 @@ public class MapLvlInterm {
 
     public void MapInit(String filename) throws IOException {
         int rows = refLink.GetHeight() / LAB_TILE_HEIGHT;
-        int columns = (refLink.GetWidth() / LAB_TILE_WIDTH) * 3 / 2;
+        int columns = (refLink.GetWidth() / LAB_TILE_WIDTH) * 5 / 4;
 
         if (rows % 2 == 0) rows--;
         if (columns % 2 == 0) columns--;
 
-        this.width = refLink.GetWidth() * 3 / 2;
+        this.width = refLink.GetWidth() * 5 / 4;
         this.height = refLink.GetHeight();
         tileMap = new int[rows][columns];
 
@@ -90,6 +90,8 @@ public class MapLvlInterm {
             startX = ((columns / 3) + rand.nextInt(columns / 3)) | 1; // impar
             startY = ((rows / 3) + rand.nextInt(rows / 3)) | 1;
         } while (startX >= columns - 1 || startY >= rows - 1);
+        /// doar pt testare trecere de la niv intermediar la niv 3
+        tileMap[startY + 1][startX] = 7;
 
         // DFS pentru generare labirint
         boolean[][] visited = new boolean[rows][columns];
@@ -148,6 +150,29 @@ public class MapLvlInterm {
 
         tileMap[portal.y][portal.x] = 7;
 
+
+        // adaugare powerup-uri
+        Set<Point> forbidden = new HashSet<>();
+        forbidden.add(playerStart);
+        forbidden.add(portal);
+
+        List<Point> freeTiles = new ArrayList<>();
+        for (Point p : visitedTiles) {
+            if (!forbidden.contains(p)) {
+                freeTiles.add(p);
+            }
+        }
+
+        Collections.shuffle(freeTiles); // se amesteca pentru alegeri random
+        if (freeTiles.size() >= 2) {
+            Point powerup1 = freeTiles.get(0);
+            Point powerup2 = freeTiles.get(1);
+
+            tileMap[powerup1.y][powerup1.x] = 8;
+            tileMap[powerup2.y][powerup2.x] = 9;
+        }
+
+
         // scrie matricea si pozitiile in fisier
         File matrix = new File("src/PaooGame/Tiles/" + filename);
         BufferedWriter bw = new BufferedWriter(new FileWriter(matrix));
@@ -167,8 +192,18 @@ public class MapLvlInterm {
         bw.newLine();
         bw.write("PORTAL " + portal.x + " " + portal.y);
         bw.newLine();
+        bw.write("POWERUP1 " + freeTiles.get(0).x + " " + freeTiles.get(0).y);
+        bw.newLine();
+        bw.write("POWERUP2 " + freeTiles.get(1).x + " " + freeTiles.get(1).y);
+        bw.newLine();
+
 
         bw.close();
+    }
+
+    public void removeTileAt(int x, int y) {
+        if (x >= 0 && x < height && y >= 0 && y < width)
+            tileMap[y][x] = 0;
     }
 
     public int getWidth() { return width; }

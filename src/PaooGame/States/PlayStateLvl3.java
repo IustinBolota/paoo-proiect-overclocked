@@ -1,11 +1,13 @@
 package PaooGame.States;
 
+import PaooGame.Game;
 import PaooGame.GameSaveManager;
 import PaooGame.Graphics.Assets;
 import PaooGame.Graphics.Camera;
 import PaooGame.Items.*;
 import PaooGame.RefLinks;
 import PaooGame.UI.GameOverPopup;
+import PaooGame.UI.HealthBar;
 import PaooGame.UI.PauseMenu;
 import PaooGame.UI.SaveDialog;
 
@@ -25,6 +27,14 @@ public class PlayStateLvl3 extends State{
 
     private GameOverPopup gameOverPopup;
     private PauseMenu pauseMenu;
+    private HealthBar healthHero;
+    private HealthBar healthEnemy;
+
+    private long gameOverTime = 0;
+    private final long GAME_OVER_DELAY = 500; // delay in milisecunde (1000ms = 1 sec)
+
+    private double damageEnemy = 1;
+    private double damageHero = 1;
 
     public PlayStateLvl3(RefLinks refLink) {
         super(refLink);
@@ -37,6 +47,9 @@ public class PlayStateLvl3 extends State{
 
         gameOverPopup = new GameOverPopup(refLink);
         pauseMenu = new PauseMenu(refLink);
+
+        healthHero = new HealthBar(hero, 30, 20, Assets.healthbar_hero);
+        healthEnemy = new HealthBar(slayer, refLink.GetWidth() - 235, 20, Assets.healthbar_enemy);
     }
 
     @Override
@@ -49,15 +62,25 @@ public class PlayStateLvl3 extends State{
         if (pauseMenu.isPaused()) return;
 
         if (!isPaused()) {
+            if (PlayStateLvlInterm.instance != null && PlayStateLvlInterm.instance.isPowerup1Collected()) {
+                damageEnemy = 1.5;
+            }
+
+            if (PlayStateLvlInterm.instance != null && PlayStateLvlInterm.instance.isPowerup2Collected()) {
+                damageHero = 0.75;
+            }
+
             hero.Update();
             slayer.Update();
             for(int i=0; i<bullets.size(); i++){
                 Bullet bullet = bullets.get(i);
-                if(bullet.getShooter() == slayer && bullet.getBounds().intersects(hero.getBounds())){
+                if(bullet.getShooter() == slayer && bullet.getBounds().intersects(hero.getBounds())) { // inamicul loveste eroul
                     bullet.setInactive();
+                    hero.takeDamage(damageHero);
                 }
-                if(bullet.getShooter() == hero && (bullet.getBounds().intersects(slayer.getBounds()) || bullet.GetY() <= (float) refLink.GetHeight() / 2)){
+                if(bullet.getShooter() == hero && (bullet.getBounds().intersects(slayer.getBounds()) || bullet.GetY() <= (float) refLink.GetHeight() / 2)) {
                     bullet.setInactive();
+                    slayer.takeDamage(damageHero);
                 }
                 if(!bullet.isActive())
                 {
@@ -68,6 +91,11 @@ public class PlayStateLvl3 extends State{
             for(Bullet bullet : bullets){
                 bullet.Update();
             }
+
+            if (hero.GetHealth() <= 0) {
+                setPaused(true);
+                gameOverTime = System.currentTimeMillis();
+            }
         }
     }
 
@@ -75,7 +103,7 @@ public class PlayStateLvl3 extends State{
     public void Draw(Graphics g) {
         g.clearRect(0, 0, refLink.GetWidth(), refLink.GetHeight()); // Curăță ecranul
         System.out.println("PlayStateLvl3 is drawing!");
-        g.drawImage(Assets.bg_lvl3, -(int)camera.getX(), -(int)camera.getY(), refLink.GetWidth(), refLink.GetHeight(), null);
+        g.drawImage(Assets.dungeon, -(int)camera.getX(), -(int)camera.getY(), refLink.GetWidth(), refLink.GetHeight(), null);
         slayer.Draw(g);
         for(Bullet bullet : bullets){
             bullet.Draw(g);
@@ -83,6 +111,26 @@ public class PlayStateLvl3 extends State{
         hero.Draw(g);
         // se deseneaza meniul de pauza
         pauseMenu.Draw(g);
+
+        healthEnemy.Draw(g);
+        healthHero.Draw(g);
+
+        // adaugare powerup-uri in partea de sus a ecranului daca au fost colectate
+        int powerupWidth = 70;
+        int yPos = 22; // pozitia pe axa Y
+
+        if (PlayStateLvlInterm.instance != null && PlayStateLvlInterm.instance.isPowerup1Collected()) {
+            g.drawImage(Assets.potions[0], (refLink.GetWidth() / 2) - powerupWidth - 10, yPos, powerupWidth, powerupWidth, null);
+        }
+
+        if (PlayStateLvlInterm.instance != null && PlayStateLvlInterm.instance.isPowerup2Collected()) {
+            g.drawImage(Assets.potions[1], (refLink.GetWidth() / 2) + 10, yPos, powerupWidth, powerupWidth, null);
+        }
+
+        if (!hero.isAlive() && isPaused() && System.currentTimeMillis() - gameOverTime >= GAME_OVER_DELAY ) {
+            gameOverPopup.setActive(true);
+            gameOverPopup.Draw(g);
+        }
     }
 
     public void addBullet(Bullet bullet) {

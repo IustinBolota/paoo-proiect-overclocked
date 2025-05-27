@@ -10,14 +10,16 @@ import PaooGame.Graphics.Camera;
 import PaooGame.UI.GameOverPopup;
 import PaooGame.UI.PauseMenu;
 
-import javax.sound.sampled.LineUnavailableException;
-import javax.sound.sampled.UnsupportedAudioFileException;
+import javax.sound.sampled.*;
 import java.awt.*;
 import java.awt.event.KeyEvent;
+import java.awt.image.BufferedImage;
+import java.io.File;
 import java.io.IOException;
 
+
 /**
- * Clasa pentru nivelul 2 al jocului (labirint).
+ * Clasa pentru nivelul intermediar al jocului (labirint).
  */
 public class PlayStateLvlInterm extends State {
 
@@ -27,9 +29,21 @@ public class PlayStateLvlInterm extends State {
 
     private PauseMenu pauseMenu;
 
-    public PlayStateLvlInterm(RefLinks refLink) throws IOException {
+    private boolean powerup1Collected = false;
+    private boolean powerup2Collected = false;
+
+    private BufferedImage fogOfWarImage;
+    private Graphics2D fogGraphics;
+    private final int FOG_RADIUS = 100; // raza de vizibilitate a fog of war-ului
+
+    public static PlayStateLvlInterm instance;
+
+
+    public PlayStateLvlInterm(RefLinks refLink) throws IOException, UnsupportedAudioFileException, LineUnavailableException {
         ///Apel al constructorului clasei de baza
         super(refLink);
+        /// camp static pt instanta de Lvl Interm pt a fi accesibil din Lvl 3
+        instance = this;
         ///Construieste harta jocului
         mapLvlInterm = new MapLvlInterm(refLink);
         ///Referinta catre harta construita este setata si in obiectul shortcut pentru a fi accesibila si in alte clase ale programului.
@@ -40,6 +54,16 @@ public class PlayStateLvlInterm extends State {
         hero = new HeroTop(refLink,MapLvlInterm.getPlayerStartX(), MapLvlInterm.getPlayerStartY(), camera);
 
         pauseMenu = new PauseMenu(refLink);
+
+        // Initializeaza imaginea fog of war
+        int mapWidth = mapLvlInterm.getWidth();
+        int mapHeight = mapLvlInterm.getHeight();
+        fogOfWarImage = new BufferedImage(mapWidth, mapHeight, BufferedImage.TYPE_INT_ARGB);
+        fogGraphics = fogOfWarImage.createGraphics();
+
+        // Seteaza toata imaginea neagră
+        fogGraphics.setColor(new Color(0, 0, 0, 255));
+        fogGraphics.fillRect(0, 0, mapWidth, mapHeight);
     }
 
     @Override
@@ -52,19 +76,54 @@ public class PlayStateLvlInterm extends State {
         if (pauseMenu.isPaused()) return;
 
         if (!isPaused()) {
-        refLink.GetKeyManager().Update();
-        mapLvlInterm.Update();
-        hero.Update();
+            refLink.GetKeyManager().Update();
+            mapLvlInterm.Update();
+            hero.Update();
 
-        // Condiție de trecere la nivelul următor
-            int tileFront = hero.getTileinFront();
-            System.out.println("Tile in front: " + tileFront);
-        if (hero.getTileinFront() == 7) {
-            State.SetState(new PlayStateLvl3(refLink));
-            return;
-        }
+            int centerX = (int)(hero.GetX() + hero.GetWidth() / 2);
+            int centerY = (int)(hero.GetY() + hero.GetHeight() / 2);
+            int heroTileX = centerX / 50;
+            int heroTileY = centerY / 50;
 
-        camera.setPosition((int) hero.GetX() - 100, (int) hero.GetY(), mapLvlInterm.getWidth(), mapLvlInterm.getHeight());
+
+            Tile currentTile = mapLvlInterm.GetTile(heroTileX, heroTileY);
+
+            // daca se intersecteaza cu portalul, trece la nivelul urmator
+            if (currentTile != null && currentTile.GetId() == 7) {
+                System.out.println("Portal reached at: " + heroTileX + "," + heroTileY);
+                State.SetState(new PlayStateLvl3(refLink));
+                return;
+            }
+
+            if (currentTile != null && currentTile.GetId() == 8 && !powerup1Collected) {
+                System.out.println("Powerup1 collected at: " + heroTileX + "," + heroTileY);
+                powerup1Collected = true;
+                mapLvlInterm.removeTileAt(heroTileX, heroTileY);
+
+                Clip clip = AudioSystem.getClip();
+                AudioInputStream ais = AudioSystem.getAudioInputStream(new File("res/sounds/item_pick_up.wav"));
+                clip.open(ais);
+                clip.start();
+            }
+
+            if (currentTile != null && currentTile.GetId() == 9 && !powerup2Collected) {
+                System.out.println("Powerup2 collected at: " + heroTileX + "," + heroTileY);
+                powerup2Collected = true;
+                mapLvlInterm.removeTileAt(heroTileX, heroTileY);
+
+                Clip clip = AudioSystem.getClip();
+                AudioInputStream ais = AudioSystem.getAudioInputStream(new File("res/sounds/item_pick_up.wav"));
+                clip.open(ais);
+                clip.start();
+            }
+
+            // Face transparenta zona circulara in jurul eroului
+            fogGraphics.setComposite(AlphaComposite.Clear);
+            fogGraphics.fillOval(centerX - FOG_RADIUS, centerY - FOG_RADIUS, 2 * FOG_RADIUS, 2 * FOG_RADIUS);
+            fogGraphics.setComposite(AlphaComposite.SrcOver); // reseteaza compunerea
+
+
+            camera.setPosition((int) hero.GetX() - 100, (int) hero.GetY(), mapLvlInterm.getWidth(), mapLvlInterm.getHeight());
         }
     }
 
@@ -75,10 +134,40 @@ public class PlayStateLvlInterm extends State {
         mapLvlInterm.MapDraw(g, camera);
         hero.Draw(g);
 
+        // Calculeaza centrul eroului in pixeli
+        int centerX = (int)(hero.GetX() + hero.GetWidth() / 2);
+        int centerY = (int)(hero.GetY() + hero.GetHeight() / 2);
+
+        RadialGradientPaint rgp = new RadialGradientPaint(
+                new Point(centerX, centerY),
+                FOG_RADIUS,
+                new float[] {0f, 1f},
+                new Color[] {new Color(0,0,0,0), new Color(0,0,0,100)}
+        );
+
+        fogGraphics.setComposite(AlphaComposite.SrcOver);
+        fogGraphics.setPaint(rgp);
+        fogGraphics.fillRect(0, 0, fogOfWarImage.getWidth(), fogOfWarImage.getHeight());
+
+        // face transparenta zona circulara din jurul eroului
+        fogGraphics.setComposite(AlphaComposite.Clear);
+        fogGraphics.fillOval(centerX - FOG_RADIUS, centerY - FOG_RADIUS, 2 * FOG_RADIUS, 2 * FOG_RADIUS);
+
+        // reseteaza compunerea
+        fogGraphics.setComposite(AlphaComposite.SrcOver);
+
+        // deseneaza fogOfWarImage pe ecran tinand cont de camera
+        g.drawImage(fogOfWarImage,
+                (int)-camera.getX(),
+                (int)-camera.getY(),
+                fogOfWarImage.getWidth(),
+                fogOfWarImage.getHeight(),
+                null);
+
         pauseMenu.Draw(g);
     }
 
-    public void onMouseClick(int x, int y) throws IOException {
+    public void onMouseClick(int x, int y) throws IOException, UnsupportedAudioFileException, LineUnavailableException {
 
 
         PauseMenu.Action action = pauseMenu.handleMouseClick(x, y);
@@ -92,5 +181,13 @@ public class PlayStateLvlInterm extends State {
             // case SAVE -> saveGame();
             ///  TODO SAVE GAME
         }
+    }
+
+    public boolean isPowerup1Collected() {
+        return true;
+    }
+
+    public boolean isPowerup2Collected() {
+        return true;
     }
 }

@@ -31,6 +31,9 @@ public class FinalEnemy extends Character{
     private long lastShotTime = 0;        // Timpul ultimei trageri
     private long shotCooldown = 400;     // Cooldown de 1000ms = 1s
 
+    private double health = 10;
+    private int hitsTaken = 0;
+
     public FinalEnemy(RefLinks refLink, float x, float y, Camera camera, Character hero) {
         super(refLink, x, y, (int) (refLink.GetWidth()/2.5), (int) (refLink.GetHeight()/2.5));
         this.camera = camera;
@@ -88,6 +91,16 @@ public class FinalEnemy extends Character{
         }
     }
 
+    public void takeDamage(double amount) {
+        health -= amount;
+        hitsTaken++;
+        if (health <= 0) {
+            // moare
+            System.out.println("Enemy died!");
+            // Poți activa gameOverPopup aici sau notifici PlayState
+        }
+    }
+
     @Override
     public void Draw(Graphics g) {
         g.drawImage(image,
@@ -110,4 +123,8 @@ public class FinalEnemy extends Character{
         }
         return false;
     }
+
+    public double GetHealth() { return health; }
+    public int getHitsTaken() { return hitsTaken; }
+    public void setHitsTaken(int hits) { hitsTaken = hits; }
 }
