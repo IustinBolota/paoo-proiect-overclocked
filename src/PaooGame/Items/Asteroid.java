@@ -10,7 +10,7 @@ import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 
-public class Asteroid extends Item{
+public class Asteroid extends Character{
     private BufferedImage image;    /*!< Referinta catre imaginea curenta a asteroidului.*/
 
     private int animationFrame = 0;
@@ -108,5 +108,10 @@ public class Asteroid extends Item{
 
     public void setAlive(boolean value){
         alive = value;
+    }
+
+    @Override
+    public String getType(){
+        return "Asteroid";
     }
 }

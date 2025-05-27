@@ -157,6 +157,11 @@ public class HeroTop extends Character {
     }
 
     @Override
+    public String getType() {
+        return "HeroTop";
+    }
+
+    @Override
     public int getTileinFront() {
         int tileWidth = Tile.TILE_WIDTH;
         int tileHeight = Tile.TILE_HEIGHT;

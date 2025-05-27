@@ -24,6 +24,7 @@ public class PlayStateLvl3 extends State{
     private WeaponFP hero;
     private FinalEnemy slayer;
     private ArrayList<Bullet> bullets;
+    private FinalEnemyDeath enemyDying;
 
     private GameOverPopup gameOverPopup;
     private PauseMenu pauseMenu;
@@ -71,16 +72,27 @@ public class PlayStateLvl3 extends State{
             }
 
             hero.Update();
+            if(!hero.isAlive())
+            {
+                setPaused(true);
+            }
+            if(!slayer.isAlive() && !slayer.isDying())
+            {
+                enemyDying=new FinalEnemyDeath(slayer.GetX(), slayer.GetY(), camera, Assets.slayerDying, slayer.GetWidth(), slayer.GetHeight());
+                setPaused(true);
+            }
             slayer.Update();
             for(int i=0; i<bullets.size(); i++){
                 Bullet bullet = bullets.get(i);
                 if(bullet.getShooter() == slayer && bullet.getBounds().intersects(hero.getBounds())) { // inamicul loveste eroul
                     bullet.setInactive();
                     hero.takeDamage(damageHero);
+                    hero.takeHit();
                 }
                 if(bullet.getShooter() == hero && (bullet.getBounds().intersects(slayer.getBounds()) || bullet.GetY() <= (float) refLink.GetHeight() / 2)) {
                     bullet.setInactive();
                     slayer.takeDamage(damageHero);
+                    slayer.takeHit();
                 }
                 if(!bullet.isActive())
                 {
@@ -97,6 +109,8 @@ public class PlayStateLvl3 extends State{
                 gameOverTime = System.currentTimeMillis();
             }
         }
+        if(enemyDying!=null)
+            enemyDying.Update();
     }
 
     @Override
@@ -104,11 +118,19 @@ public class PlayStateLvl3 extends State{
         g.clearRect(0, 0, refLink.GetWidth(), refLink.GetHeight()); // Curăță ecranul
         System.out.println("PlayStateLvl3 is drawing!");
         g.drawImage(Assets.dungeon, -(int)camera.getX(), -(int)camera.getY(), refLink.GetWidth(), refLink.GetHeight(), null);
-        slayer.Draw(g);
+        if(slayer.isAlive())
+            slayer.Draw(g);
         for(Bullet bullet : bullets){
             bullet.Draw(g);
         }
-        hero.Draw(g);
+        if((!hero.isAlive() && isPaused()) || (!slayer.isAlive() && isPaused())){
+            gameOverPopup.setActive(true);
+            gameOverPopup.Draw(g);
+        }
+        if(hero.isAlive())
+            hero.Draw(g);
+        if(enemyDying!=null)
+            enemyDying.Draw(g);
         // se deseneaza meniul de pauza
         pauseMenu.Draw(g);
 

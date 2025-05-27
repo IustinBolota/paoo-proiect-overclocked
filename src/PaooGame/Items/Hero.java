@@ -59,6 +59,7 @@ public class Hero extends Character
         normalBounds.width = 16;
         normalBounds.height = 32;
 
+        this.maxHits=9;
         this.life = maxHits;
 
             ///Stabilieste pozitia relativa si dimensiunea dreptunghiului de coliziune, starea de atac
@@ -206,6 +207,11 @@ public class Hero extends Character
             ///doar pentru debug daca se doreste vizualizarea dreptunghiului de coliziune altfel se vor comenta urmatoarele doua linii
         //g.setColor(Color.blue);
         //g.fillRect((int)(x + bounds.x - camera.getX()), (int)(y + bounds.y - camera.getY()), bounds.width, bounds.height);
+    }
+
+    @Override
+    public String getType() {
+        return "Hero";
     }
 
 

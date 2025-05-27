@@ -59,6 +59,11 @@ public class Bullet extends Item{
         //g.fillRect((int)(x + bounds.x - camera.getX()), (int)(y + bounds.y - camera.getY()), bounds.width, bounds.height);
     }
 
+    @Override
+    public String getType() {
+        return "Bullet";
+    }
+
     public boolean hitTarget(){
         if (target == null)
             return false;

@@ -34,7 +34,8 @@ public class WeaponFP extends Character{
         this.camera = camera;
         ///Seteaza imaginea de start a eroului
         image = Assets.weaponIdle;
-
+        this.maxHits = 50;
+        this.life=maxHits;
         normalBounds.x = this.width/4;
         normalBounds.y = this.height / 6 * 5;
         normalBounds.width = width / 2;
@@ -121,6 +122,11 @@ public class WeaponFP extends Character{
         ///doar pentru debug daca se doreste vizualizarea dreptunghiului de coliziune altfel se vor comenta urmatoarele doua linii
 //        g.setColor(Color.blue);
 //        g.fillRect((int)(x + bounds.x), (int)(y + bounds.y), bounds.width, bounds.height);
+    }
+
+    @Override
+    public String getType() {
+        return "WeaponFP";
     }
 
     public boolean canShootNow() {

@@ -30,7 +30,7 @@ public abstract class Character extends Item
     protected boolean canMove = true;
 
     protected int hitsTaken = 0;
-    protected int maxHits = 9;
+    protected int maxHits;
     protected boolean alive = true;
 
 

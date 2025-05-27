@@ -54,6 +54,8 @@ public abstract class Item
         ///Metoda abstracta destinata desenarii starii curente
     public abstract void Draw(Graphics g);
 
+    public abstract String getType();
+
     /*! \fn public float GetX()
         \brief Returneaza coordonata pe axa X.
      */

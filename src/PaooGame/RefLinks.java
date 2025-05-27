@@ -18,6 +18,7 @@ public class RefLinks
     private MapLvl1 mapLvl1;            /*!< Referinta catre harta curenta.*/
     private MapLvlInterm mapLvlInterm;            /*!< Referinta catre harta curenta.*/
     private MouseManager mouseManager;
+    private String saveName;
 
     /*! \fn public RefLinks(Game game)
         \brief Constructorul de initializare al clasei.
@@ -108,5 +109,13 @@ public class RefLinks
     public void SetMap(MapLvlInterm mapLvl)
     {
         this.mapLvlInterm = mapLvl;
+    }
+
+    public void setSaveName(String saveName) {
+        this.saveName = saveName;
+    }
+
+    public String getSaveName() {
+        return saveName;
     }
 }

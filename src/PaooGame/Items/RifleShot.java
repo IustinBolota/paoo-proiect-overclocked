@@ -131,6 +131,11 @@ public class RifleShot extends Item{
         //g.fillRect((int)(x + bounds.x - camera.getX()), (int)(y + bounds.y - camera.getY()), bounds.width, bounds.height);
     }
 
+    @Override
+    public String getType() {
+        return "RifleShot";
+    }
+
 
     /*! \fn public boolean hitTarget()
         \brief Returneaza true daca glontul a atins tinta
