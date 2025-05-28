@@ -19,8 +19,11 @@ public class HealthBar {
 
     public void Draw(Graphics g) {
         int hitsTaken = character.getHitsTaken();
-        int stage = Math.min(hitsTaken, 9); // max 8 (bara complet goala)
+        int stage = Math.min(hitsTaken, 9); // max 9 (bara complet goala)
 
-        g.drawImage(heartSprites[stage], x, y, 200, 70, null);
+        if (stage == 9 && character.getHealth() > 0)
+            g.drawImage(heartSprites[8], x, y, 200, 70, null);
+        else
+            g.drawImage(heartSprites[stage], x, y, 200, 70, null);
     }
 }

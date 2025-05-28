@@ -17,7 +17,7 @@ public abstract class Character extends Item
     public static final int DEFAULT_CREATURE_WIDTH  = 50;   /*!< Latimea implicita a imaginii caracterului.*/
     public static final int DEFAULT_CREATURE_HEIGHT = 50;   /*!< Inaltimea implicita a imaginii caracterului.*/
 
-    protected int life;     /*!< Retine viata caracterului.*/
+    protected double life;     /*!< Retine viata caracterului.*/
     protected float speed;  /*!< Retine viteza de deplasare caracterului.*/
     protected float xMove;  /*!< Retine noua pozitie a caracterului pe axa X.*/
     protected float yMove;  /*!< Retine noua pozitie a caracterului pe axa Y.*/
@@ -30,6 +30,7 @@ public abstract class Character extends Item
     protected boolean canMove = true;
 
     protected int hitsTaken = 0;
+    protected double health;
     protected int maxHits;
     protected boolean alive = true;
 
@@ -128,13 +129,6 @@ public abstract class Character extends Item
     }
 
 
-    /*! \fn public int GetLife()
-        \brief Returneaza viata caracterului.
-     */
-    public int GetLife()
-    {
-        return life;
-    }
 
     /*! \fn public int GetSpeed()
         \brief Returneaza viteza caracterului.
@@ -144,13 +138,6 @@ public abstract class Character extends Item
         return speed;
     }
 
-    /*! \fn public void SetLife(int life)
-        \brief Seteaza viata caracterului.
-     */
-    public void SetLife(int life)
-    {
-        this.life = life;
-    }
 
     /*! \fn public void SetSpeed(float speed)
         \brief
@@ -232,7 +219,10 @@ public abstract class Character extends Item
         canMove = value;
     }
 
-    public int getHealth() {
+    /*! \fn public int GetLife()
+        \brief Returneaza viata caracterului.
+     */
+    public double getHealth() {
         return life;
     }
 
@@ -241,12 +231,16 @@ public abstract class Character extends Item
         this.y=y;
     }
 
-    public void setHealth(int health) {
+    /*! \fn public void SetHealth(double health)
+        \brief Seteaza viata caracterului.
+     */
+    public void setHealth(double health) {
         this.life = health;
     }
 
     public void setHitsTaken(int hits) {
         this.hitsTaken = hits;
     }
+
 }
 

@@ -5,10 +5,7 @@ import PaooGame.Graphics.Assets;
 import PaooGame.Graphics.Camera;
 import PaooGame.Items.*;
 import PaooGame.RefLinks;
-import PaooGame.UI.HealthHeart;
-import PaooGame.UI.GameOverPopup;
-import PaooGame.UI.PauseMenu;
-import PaooGame.UI.SaveDialog;
+import PaooGame.UI.*;
 
 import javax.sound.sampled.LineUnavailableException;
 import javax.sound.sampled.UnsupportedAudioFileException;
@@ -37,6 +34,9 @@ public class PlayStateLvl2 extends State{
     private long startTime;
 
     private HealthHeart healthBar;
+    private DialogBox dialogBox;
+    private CharacterDialogBox characterDialogBox;
+    private CharacterDialogBox radioDialogBox;
 
     private GameOverPopup gameOverPopup;
     private PauseMenu pauseMenu;
@@ -66,6 +66,40 @@ public class PlayStateLvl2 extends State{
         gameOverPopup = new GameOverPopup(refLink);
         pauseMenu = new PauseMenu(refLink);
         startTime = System.currentTimeMillis();
+
+        java.util.List<String> level2IntroCharacter = List.of(
+                "Pfiu...am ajuns la navă. Am scăpat, cel puțin pentru moment...",
+                "Dar de aici începe partea grea. Trebuie să găsesc drumul spre cel care a orchestrat tot haosul ăsta.",
+                "Prea multe semne, prea multe victime... și prea puține răspunsuri.",
+                "Dacă informațiile pe care le-am interceptat sunt corecte, centrul comenzii e undeva dincolo de câmpul ăsta de patrulare.",
+                "Navigația automată e inutilă... trebuie s-o fac pe cont propriu. Asta nu e doar o misiune. E personal."
+        );
+
+        characterDialogBox = new CharacterDialogBox(
+                level2IntroCharacter,
+                refLink.GetWidth(), refLink.GetHeight(),
+                Assets.heroStandingRight, // imaginea personajului care vorbeste
+                "Kael" // numele personajului
+        );
+
+        java.util.List<String> level2radio = List.of(
+                "Atenție, toate unitățile din vectorul 7-Gamma. Ținta a decolat. Repet: Ținta a decolat.",
+                "Nu lăsați nava să părăsească sectorul. Ordinul suprem este eliminarea.",
+                "Nu ezitați. Nicio captură, nicio negociere. Dacă trece de zona 3, suntem expuși."
+        );
+
+        radioDialogBox = new CharacterDialogBox(
+                level2radio,
+                refLink.GetWidth(), refLink.GetHeight(),
+                Assets.radio, // imaginea personajului care vorbeste
+                "Radio" // numele personajului
+        );
+
+        java.util.List<String> level2Text = List.of(
+                "În acest nivel poți să te deplasezi cu WASD și poți împușca în față cu K.",
+                "Apasă SPACE pentru a continua..."
+        );
+        dialogBox = new DialogBox(level2Text, refLink.GetWidth(), refLink.GetHeight());
     }
 
     @Override
@@ -223,6 +257,36 @@ public class PlayStateLvl2 extends State{
                 i--;
             }
         }
+
+        if (characterDialogBox != null && characterDialogBox.isActive()) {
+            characterDialogBox.update();
+
+            if (refLink.GetKeyManager().space) {
+                characterDialogBox.skipOrNext();
+                refLink.GetKeyManager().keys[KeyEvent.VK_SPACE] = false;
+            }
+            return; // nu continua cu gameplay-ul pana cand dialogul nu s-a terminat
+        }
+
+        if (radioDialogBox != null && radioDialogBox.isActive()) {
+            radioDialogBox.update();
+
+            if (refLink.GetKeyManager().space) {
+                radioDialogBox.skipOrNext();
+                refLink.GetKeyManager().keys[KeyEvent.VK_SPACE] = false;
+            }
+            return; // nu continua cu gameplay-ul pana cand dialogul nu s-a terminat
+        }
+
+        if (dialogBox != null && dialogBox.isActive()) {
+            dialogBox.update();
+
+            if (refLink.GetKeyManager().space) {
+                dialogBox.skipOrNext();
+                refLink.GetKeyManager().keys[KeyEvent.VK_SPACE] = false;
+            }
+            return; // nu continua cu gameplay-ul pana cand dialogul nu s-a terminat
+        }
     }
 
     @Override
@@ -285,6 +349,28 @@ public class PlayStateLvl2 extends State{
         int y = 30; // poziție verticală, sus
 
         g.drawString(scoreText, x, y);
+
+        if (characterDialogBox != null && characterDialogBox.isActive()) {
+            characterDialogBox.draw(g);
+            setPaused(true);
+            return; // opreste desenarea gameplay-ului cat timp e activ dialogul
+        }
+        characterDialogBox = null;
+
+        if (radioDialogBox != null && radioDialogBox.isActive()) {
+            radioDialogBox.draw(g);
+            setPaused(true);
+            return; // opreste desenarea gameplay-ului cat timp e activ dialogul
+        }
+        radioDialogBox = null;
+
+        if (dialogBox != null && dialogBox.isActive()) {
+            dialogBox.draw(g);
+            setPaused(true);
+            return; // opreste desenarea gameplay-ului cat timp e activ dialogul
+        }
+        setPaused(false);
+        dialogBox = null;
     }
 
     public void addProjectile(Projectile projectile) {
