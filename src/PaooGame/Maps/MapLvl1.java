@@ -109,8 +109,6 @@ public class MapLvl1
 
         this.width = refLink.GetWidth()*2;
         this.height = refLink.GetHeight();
-
-
         tileMap = new int[rows][columns];
     }
 

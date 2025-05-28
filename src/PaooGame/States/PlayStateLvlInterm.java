@@ -37,7 +37,7 @@ public class PlayStateLvlInterm extends State {
     private final int FOG_RADIUS = 100; // raza de vizibilitate a fog of war-ului
 
     public static PlayStateLvlInterm instance;
-
+    public int score=0;
 
     public PlayStateLvlInterm(RefLinks refLink) throws IOException, UnsupportedAudioFileException, LineUnavailableException {
         ///Apel al constructorului clasei de baza
@@ -91,7 +91,9 @@ public class PlayStateLvlInterm extends State {
             // daca se intersecteaza cu portalul, trece la nivelul urmator
             if (currentTile != null && currentTile.GetId() == 7) {
                 System.out.println("Portal reached at: " + heroTileX + "," + heroTileY);
-                State.SetState(new PlayStateLvl3(refLink));
+                PlayStateLvl3 new_lvl=new PlayStateLvl3(refLink);
+                new_lvl.setScore(score);
+                State.SetState(new_lvl);
                 return;
             }
 
@@ -165,6 +167,18 @@ public class PlayStateLvlInterm extends State {
                 null);
 
         pauseMenu.Draw(g);
+
+        String scoreText = "Score: " + score;
+        Font font = new Font("Arial", Font.BOLD, 24);
+        g.setFont(font);
+        g.setColor(Color.WHITE);
+
+// Calculează poziția X pentru centrare
+        FontMetrics metrics = g.getFontMetrics(font);
+        int x = (refLink.GetWidth() - metrics.stringWidth(scoreText)) / 2;
+        int y = 30; // poziție verticală, sus
+
+        g.drawString(scoreText, x, y);
     }
 
     public void onMouseClick(int x, int y) throws IOException, UnsupportedAudioFileException, LineUnavailableException {
@@ -189,5 +203,9 @@ public class PlayStateLvlInterm extends State {
 
     public boolean isPowerup2Collected() {
         return true;
+    }
+
+    public void setScore(int value){
+        score=value;
     }
 }

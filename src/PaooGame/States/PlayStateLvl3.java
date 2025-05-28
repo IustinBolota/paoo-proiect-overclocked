@@ -36,13 +36,14 @@ public class PlayStateLvl3 extends State{
 
     private double damageEnemy = 1;
     private double damageHero = 1;
+    private int score=0;
 
     public PlayStateLvl3(RefLinks refLink) {
         super(refLink);
         setPaused(false);
         camera = new Camera(0, 0, refLink.GetWidth(), refLink.GetHeight(), 1);
         hero = new WeaponFP(refLink, (float) refLink.GetWidth() /2, (float) refLink.GetHeight() / 2, camera);
-        slayer = new FinalEnemy(refLink, (float) refLink.GetWidth() /2, (float) refLink.GetHeight() / 2.5f, camera, hero);
+        slayer = new FinalEnemy(refLink, (float) refLink.GetWidth() /2.5f, (float) refLink.GetHeight() / 2.5f, camera, hero);
         hero.setEnemy(slayer);
         bullets = new ArrayList<Bullet>();
 
@@ -79,6 +80,7 @@ public class PlayStateLvl3 extends State{
             if(!slayer.isAlive() && !slayer.isDying())
             {
                 enemyDying=new FinalEnemyDeath(slayer.GetX(), slayer.GetY(), camera, Assets.slayerDying, slayer.GetWidth(), slayer.GetHeight());
+                score+=40;
                 setPaused(true);
             }
             slayer.Update();
@@ -87,11 +89,13 @@ public class PlayStateLvl3 extends State{
                 if(bullet.getShooter() == slayer && bullet.getBounds().intersects(hero.getBounds())) { // inamicul loveste eroul
                     bullet.setInactive();
                     hero.takeDamage(damageHero);
+                    score-=10;
                     hero.takeHit();
                 }
                 if(bullet.getShooter() == hero && (bullet.getBounds().intersects(slayer.getBounds()) || bullet.GetY() <= (float) refLink.GetHeight() / 2)) {
                     bullet.setInactive();
                     slayer.takeDamage(damageHero);
+                    score+=10;
                     slayer.takeHit();
                 }
                 if(!bullet.isActive())
@@ -110,7 +114,9 @@ public class PlayStateLvl3 extends State{
             }
         }
         if(enemyDying!=null)
+        {
             enemyDying.Update();
+        }
     }
 
     @Override
@@ -127,10 +133,10 @@ public class PlayStateLvl3 extends State{
             gameOverPopup.setActive(true);
             gameOverPopup.Draw(g);
         }
-        if(hero.isAlive())
-            hero.Draw(g);
         if(enemyDying!=null)
             enemyDying.Draw(g);
+        if(hero.isAlive())
+            hero.Draw(g);
         // se deseneaza meniul de pauza
         pauseMenu.Draw(g);
 
@@ -153,6 +159,17 @@ public class PlayStateLvl3 extends State{
             gameOverPopup.setActive(true);
             gameOverPopup.Draw(g);
         }
+        String scoreText = "Score: " + score;
+        Font font = new Font("Arial", Font.BOLD, 24);
+        g.setFont(font);
+        g.setColor(Color.WHITE);
+
+// Calculează poziția X pentru centrare
+        FontMetrics metrics = g.getFontMetrics(font);
+        int x = (refLink.GetWidth() - metrics.stringWidth(scoreText)) / 2;
+        int y = 30; // poziție verticală, sus
+
+        g.drawString(scoreText, x, y);
     }
 
     public void addBullet(Bullet bullet) {
@@ -186,7 +203,7 @@ public class PlayStateLvl3 extends State{
                 break;
             case SAVE :String saveName = SaveDialog.promptForSaveName();
                 if (saveName != null && !saveName.trim().isEmpty()) {
-                    new GameSaveManager().saveGame(saveName, 3, hero.GetX(), hero.GetY(), hero.getHitsTaken());
+                    new GameSaveManager().saveGame(saveName, 3, hero.GetX(), hero.GetY(), hero.getHitsTaken(), 0);
                 }
                 break;
         }
@@ -195,5 +212,9 @@ public class PlayStateLvl3 extends State{
     public void loadHeroState(float heroX, float heroY, int hits) {
         hero.SetPosition(heroX, heroY);
         hero.setHitsTaken(hits);
+    }
+
+    public void setScore(int value){
+        score=value;
     }
 }

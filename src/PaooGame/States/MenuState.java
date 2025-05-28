@@ -5,6 +5,8 @@ import PaooGame.Graphics.Assets;
 import PaooGame.RefLinks;
 import PaooGame.UI.LoadDialog;
 
+import javax.sound.sampled.LineUnavailableException;
+import javax.sound.sampled.UnsupportedAudioFileException;
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionEvent;
@@ -137,7 +139,7 @@ public class MenuState extends State {
                     String saveName = promptSaveName();
                     if (saveName != null) {
                         refLink.setSaveName(saveName); // setăm în RefLinks
-                        State.SetState(new PlayStateLvl3(refLink));
+                        State.SetState(new PlayStateLvl1(refLink));
                         startGame();
                     }
                 } catch (IOException ex) {
@@ -221,6 +223,7 @@ public class MenuState extends State {
                 PlayStateLvl1 newState = new PlayStateLvl1(refLink);
                 newState.loadHeroState(saved.heroX, saved.heroY, saved.hitsTaken);
                 // Setează noua stare
+                newState.setScore(saved.score);
                 State.SetState(newState);
             }
 
@@ -228,6 +231,7 @@ public class MenuState extends State {
                 // Creează noul PlayState cu datele încărcate
                 PlayStateLvl2 newState = new PlayStateLvl2(refLink);
                 newState.loadHeroState(saved.heroX, saved.heroY, saved.hitsTaken);
+                newState.setScore(saved.score);
                 // Setează noua stare
                 State.SetState(newState);
             }
@@ -236,6 +240,7 @@ public class MenuState extends State {
                 // Creează noul PlayState cu datele încărcate
                 PlayStateLvl3 newState = new PlayStateLvl3(refLink);
                 newState.loadHeroState(saved.heroX, saved.heroY, saved.hitsTaken);
+                //newState.setScore(saved.score);
                 // Setează noua stare
                 State.SetState(newState);
             }

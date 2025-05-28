@@ -26,7 +26,8 @@ public class GameSaveManager {
                     "level INTEGER," +
                     "heroX REAL," +
                     "heroY REAL," +
-                    "hitsTaken INTEGER)";
+                    "hitsTaken INTEGER," +
+                    "score)";
             stmt.execute(sql);
             String createEnemiesTable = "CREATE TABLE IF NOT EXISTS enemies (\n" +
                     "    id INTEGER PRIMARY KEY AUTOINCREMENT,\n" +
@@ -45,8 +46,8 @@ public class GameSaveManager {
         System.out.println("Working directory: " + System.getProperty("user.dir"));
     }
 
-    public void saveGame(String name, int level, float heroX, float heroY, int hitsTaken) {
-        String sql = "INSERT OR REPLACE INTO saves(name, level, heroX, heroY, hitsTaken) VALUES(?, ?, ?, ?, ?)";
+    public void saveGame(String name, int level, float heroX, float heroY, int hitsTaken, int score) {
+        String sql = "INSERT OR REPLACE INTO saves(name, level, heroX, heroY, hitsTaken, score) VALUES(?, ?, ?, ?, ?, ?)";
         try (Connection conn = DriverManager.getConnection(DB_URL);
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
             pstmt.setString(1, name);
@@ -54,6 +55,7 @@ public class GameSaveManager {
             pstmt.setFloat(3, heroX);
             pstmt.setFloat(4, heroY);
             pstmt.setInt(5, hitsTaken);
+            pstmt.setInt(6, score);
             pstmt.executeUpdate();
         } catch (SQLException e) {
             e.printStackTrace();
@@ -275,7 +277,8 @@ public class GameSaveManager {
                             rs.getInt("level"),
                             rs.getFloat("heroX"),
                             rs.getFloat("heroY"),
-                            rs.getInt("hitsTaken")
+                            rs.getInt("hitsTaken"),
+                            rs.getInt("score")
                     );
                 }
             }
@@ -289,12 +292,14 @@ public class GameSaveManager {
         public final int level;
         public final float heroX, heroY;
         public final int hitsTaken;
+        public final int score;
 
-        public SavedGame(int level, float heroX, float heroY, int hitsTaken) {
+        public SavedGame(int level, float heroX, float heroY, int hitsTaken, int score) {
             this.level = level;
             this.heroX = heroX;
             this.heroY = heroY;
             this.hitsTaken = hitsTaken;
+            this.score=score;
         }
     }
 }

@@ -43,6 +43,7 @@ public class PlayStateLvl2 extends State{
 
     private long gameOverTime = 0;
     private final long GAME_OVER_DELAY = 500; // delay in milisecunde (1000ms = 1 sec)
+    private int score=0;
 
     public PlayStateLvl2(RefLinks refLink) {
         super(refLink);
@@ -82,7 +83,9 @@ public class PlayStateLvl2 extends State{
             heroRocket.Update();
             long currentTime = System.currentTimeMillis();
             if(currentTime - startTime >= gameTime){
-                State.SetState(new PlayStateLvlInterm(refLink));
+                PlayStateLvlInterm new_lvl=new PlayStateLvlInterm(refLink);
+                new_lvl.setScore(score);
+                State.SetState(new_lvl);
                 return;
             }
             if (currentTime - lastSpawnTimeAsteroids >= spawnCooldownAsteroids) {
@@ -101,12 +104,15 @@ public class PlayStateLvl2 extends State{
                 for (Asteroid asteroid : asteroids) {
                     if (asteroid.isAlive() && projectile.getBounds().intersects(asteroid.getBounds())) {
                         asteroid.takeHit();
+                        if(projectile.getShooter() == heroRocket)
+                            score+=10;
                         projectile.setInactive();
                         break;
                     }
                 }
                 if (projectile.getShooter() != heroRocket && projectile.getBounds().intersects(heroRocket.getBounds())) {
                     heroRocket.takeHit();
+                    score-=5;
                     projectile.setInactive();
                 }
                 for (EnemyRocket enemyRocket : enemies) {
@@ -134,6 +140,7 @@ public class PlayStateLvl2 extends State{
                 if (asteroid.isAlive() && heroRocket.getBounds().intersects(asteroid.getBounds())) {
                     asteroid.setAlive(false);
                     asteroid.setRemoved(true);
+                    score+=10;
                 }
             }
 
@@ -154,6 +161,7 @@ public class PlayStateLvl2 extends State{
             for (int i = 0; i < enemies.size(); i++) {
                 EnemyRocket enemy = enemies.get(i);
                 if (!enemy.isAlive() && enemy.isExploding()) {
+                    score+=20;
                     enemies.remove(enemy);
                     break;
                 }
@@ -265,6 +273,18 @@ public class PlayStateLvl2 extends State{
 
         // se deseneaza meniul de pauza
         pauseMenu.Draw(g);
+
+        String scoreText = "Score: " + score;
+        Font font = new Font("Arial", Font.BOLD, 24);
+        g.setFont(font);
+        g.setColor(Color.WHITE);
+
+// Calculează poziția X pentru centrare
+        FontMetrics metrics = g.getFontMetrics(font);
+        int x = (refLink.GetWidth() - metrics.stringWidth(scoreText)) / 2;
+        int y = 30; // poziție verticală, sus
+
+        g.drawString(scoreText, x, y);
     }
 
     public void addProjectile(Projectile projectile) {
@@ -322,7 +342,7 @@ public class PlayStateLvl2 extends State{
             case SAVE :String saveName = refLink.getSaveName();
                 if (saveName != null && !saveName.trim().isEmpty()) {
                     GameSaveManager gsm = new GameSaveManager();
-                    gsm.saveGame(saveName, 2, heroRocket.GetX(), heroRocket.GetY(), heroRocket.getHitsTaken());
+                    gsm.saveGame(saveName, 2, heroRocket.GetX(), heroRocket.GetY(), heroRocket.getHitsTaken(), score);
 
                     ArrayList<EnemyRocket> aliveRockets = new ArrayList<>();
                     for (EnemyRocket enemy : enemies) {
@@ -349,5 +369,10 @@ public class PlayStateLvl2 extends State{
     public void loadHeroState(float heroX, float heroY, int hits) {
         heroRocket.SetPosition(heroX, heroY);
         heroRocket.setHitsTaken(hits);
+    }
+
+    public void setScore(int value)
+    {
+        score=value;
     }
 }

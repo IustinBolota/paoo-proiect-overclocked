@@ -43,6 +43,7 @@ public class PlayStateLvl1 extends State
     private final long GAME_OVER_DELAY = 500; // delay in milisecunde (1000ms = 1 sec)
 
     private HealthHeart healthBar;
+    private int score;
 
     /*! \fn public PlayStateLvl1(RefLinks refLink)
         \brief Constructorul de initializare al clasei
@@ -52,6 +53,7 @@ public class PlayStateLvl1 extends State
     public PlayStateLvl1(RefLinks refLink) throws IOException {
         ///Apel al constructorului clasei de baza
         super(refLink);
+        score=0;
         ///Construieste harta jocului
         mapLvl1 = new MapLvl1(refLink);
         ///Referinta catre harta construita este setata si in obiectul shortcut pentru a fi accesibila si in alte clase ale programului.
@@ -93,7 +95,10 @@ public class PlayStateLvl1 extends State
             mapLvl1.Update();
             hero.Update();
             if(hero.getTileinFront() == 3 || hero.getTileinFront() == 5) {
-                State.SetState(new PlayStateLvl2(refLink));
+                score+=30;
+                PlayStateLvl2 next_lvl = new PlayStateLvl2(refLink);
+                next_lvl.setScore(score);
+                State.SetState(next_lvl);
                 return;
             }
             for (EnemyRifle enemy : enemies_r) {
@@ -179,6 +184,7 @@ public class PlayStateLvl1 extends State
             for (int i = 0; i < enemies_r.size(); i++) {
                 EnemyRifle enemy = enemies_r.get(i);
                 if (!enemy.isAlive() && enemy.isExploding()) {
+                    score+=15;
                     removeEnemy(enemy);
                     break;
                 }
@@ -253,6 +259,18 @@ public class PlayStateLvl1 extends State
 
         // se deseneaza meniul de pauza
         pauseMenu.Draw(g);
+
+        String scoreText = "Score: " + score;
+        Font font = new Font("Arial", Font.BOLD, 24);
+        g.setFont(font);
+        g.setColor(Color.WHITE);
+
+// Calculează poziția X pentru centrare
+        FontMetrics metrics = g.getFontMetrics(font);
+        int x = (refLink.GetWidth() - metrics.stringWidth(scoreText)) / 2;
+        int y = 30; // poziție verticală, sus
+
+        g.drawString(scoreText, x, y);
     }
 
     public void addBullet(RifleShot bullet) {
@@ -290,7 +308,7 @@ public class PlayStateLvl1 extends State
                 String saveName = refLink.getSaveName();
                 if (saveName != null && !saveName.trim().isEmpty()) {
                     GameSaveManager gsm = new GameSaveManager();
-                    gsm.saveGame(saveName, 1, hero.GetX(), hero.GetY(), hero.getHitsTaken());
+                    gsm.saveGame(saveName, 1, hero.GetX(), hero.GetY(), hero.getHitsTaken(), score);
 
                     // Filtrare inamici vii
                     ArrayList<EnemyRifle> aliveEnemies = new ArrayList<>();
@@ -325,5 +343,10 @@ public class PlayStateLvl1 extends State
 
     private float calculateY() {
         return (float) (refLink.GetHeight() / Tile.TILE_HEIGHT - 10) * Tile.TILE_HEIGHT - (int) camera.getY();
+    }
+
+    public void setScore(int value)
+    {
+        score=value;
     }
 }

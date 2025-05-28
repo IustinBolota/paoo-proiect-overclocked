@@ -1,11 +1,11 @@
 <component name="libraryTable">
   <library name="sqlite-jdbc-3.7.3">
     <CLASSES>
-      <root url="jar://$PROJECT_DIR$/../sqlite-jdbc-3.7.2.jar!/" />
+      <root url="jar://$USER_HOME$/Downloads/L05/sqlite-jdbc-3.7.2.jar!/" />
     </CLASSES>
     <JAVADOC />
     <SOURCES>
-      <root url="jar://$PROJECT_DIR$/../sqlite-jdbc-3.7.2.jar!/" />
+      <root url="jar://$USER_HOME$/Downloads/L05/sqlite-jdbc-3.7.2.jar!/" />
     </SOURCES>
   </library>
 </component>
