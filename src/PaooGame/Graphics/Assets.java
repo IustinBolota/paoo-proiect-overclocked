@@ -64,6 +64,7 @@ public class Assets
     public static BufferedImage[] healthbar_hero;
     public static BufferedImage[] healthbar_enemy;
     public static BufferedImage dungeon;
+    public static BufferedImage radio;
 
 
 
@@ -240,5 +241,7 @@ public class Assets
         }
 
         dungeon = ImageLoader.LoadImage("/textures/dungeon_2.png");
+
+        radio = ImageLoader.LoadImage("/textures/radio.png");
     }
 }

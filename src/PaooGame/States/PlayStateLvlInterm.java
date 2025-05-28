@@ -1,12 +1,15 @@
 package PaooGame.States;
 
 import PaooGame.Game;
+import PaooGame.Graphics.Assets;
 import PaooGame.Items.Hero;
 import PaooGame.Items.HeroTop;
 import PaooGame.Maps.MapLvlInterm;
 import PaooGame.RefLinks;
 import PaooGame.Tiles.Tile;
 import PaooGame.Graphics.Camera;
+import PaooGame.UI.CharacterDialogBox;
+import PaooGame.UI.DialogBox;
 import PaooGame.UI.GameOverPopup;
 import PaooGame.UI.PauseMenu;
 
@@ -16,6 +19,7 @@ import java.awt.event.KeyEvent;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
+import java.util.List;
 
 
 /**
@@ -37,6 +41,9 @@ public class PlayStateLvlInterm extends State {
     private final int FOG_RADIUS = 100; // raza de vizibilitate a fog of war-ului
 
     public static PlayStateLvlInterm instance;
+
+    private DialogBox dialogBox;
+    private CharacterDialogBox characterDialogBox;
 
 
     public PlayStateLvlInterm(RefLinks refLink) throws IOException, UnsupportedAudioFileException, LineUnavailableException {
@@ -64,6 +71,27 @@ public class PlayStateLvlInterm extends State {
         // Seteaza toata imaginea neagră
         fogGraphics.setColor(new Color(0, 0, 0, 255));
         fogGraphics.fillRect(0, 0, mapWidth, mapHeight);
+
+        java.util.List<String> level1IntroCharacter = List.of(
+                "Am aterizat... Aici se termină totul. Planeta aceasta e pustie, dar simt că mă privește ceva din întuneric.",
+                "Clădirea din față pare abandonată, dar... știu că el e aici. Inamicul suprem.",
+                "Ușa s-a deschis singură. E o capcană... sau o invitație?",
+                "Nu e o clădire obișnuită. Zidurile pulsează. Parcă respiră. E un... labirint.",
+                "Trebuie să-l parcurg. Fiecare pas mă apropie de confruntarea finală."
+        );
+
+        characterDialogBox = new CharacterDialogBox(
+                level1IntroCharacter,
+                refLink.GetWidth(), refLink.GetHeight(),
+                Assets.heroStandingRight, // imaginea personajului care vorbeste
+                "Kael" // numele personajului
+        );
+
+        java.util.List<String> level1Intro = List.of(
+                "Folosește tastele WASD pentru a te deplasa prin labirint.",
+                "Apasă SPACE pentru a continua..."
+        );
+        dialogBox = new DialogBox(level1Intro, refLink.GetWidth(), refLink.GetHeight());
     }
 
     @Override
@@ -125,6 +153,26 @@ public class PlayStateLvlInterm extends State {
 
             camera.setPosition((int) hero.GetX() - 100, (int) hero.GetY(), mapLvlInterm.getWidth(), mapLvlInterm.getHeight());
         }
+
+        if (characterDialogBox != null && characterDialogBox.isActive()) {
+            characterDialogBox.update();
+
+            if (refLink.GetKeyManager().space) {
+                characterDialogBox.skipOrNext();
+                refLink.GetKeyManager().keys[KeyEvent.VK_SPACE] = false;
+            }
+            return; // nu continua cu gameplay-ul pana cand dialogul nu s-a terminat
+        }
+
+        if (dialogBox != null && dialogBox.isActive()) {
+            dialogBox.update();
+
+            if (refLink.GetKeyManager().space) {
+                dialogBox.skipOrNext();
+                refLink.GetKeyManager().keys[KeyEvent.VK_SPACE] = false;
+            }
+            return; // nu continua cu gameplay-ul pana cand dialogul nu s-a terminat
+        }
     }
 
     @Override
@@ -165,6 +213,22 @@ public class PlayStateLvlInterm extends State {
                 null);
 
         pauseMenu.Draw(g);
+
+        if (characterDialogBox != null && characterDialogBox.isActive()) {
+            characterDialogBox.draw(g);
+            setPaused(true);
+            return; // opreste desenarea gameplay-ului cat timp e activ dialogul
+        }
+        setPaused(false);
+        characterDialogBox = null;
+
+        if (dialogBox != null && dialogBox.isActive()) {
+            dialogBox.draw(g);
+            setPaused(true);
+            return; // opreste desenarea gameplay-ului cat timp e activ dialogul
+        }
+        setPaused(false);
+        dialogBox = null;
     }
 
     public void onMouseClick(int x, int y) throws IOException, UnsupportedAudioFileException, LineUnavailableException {

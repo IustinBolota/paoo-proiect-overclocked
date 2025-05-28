@@ -6,10 +6,7 @@ import PaooGame.Graphics.Assets;
 import PaooGame.Graphics.Camera;
 import PaooGame.Items.*;
 import PaooGame.RefLinks;
-import PaooGame.UI.GameOverPopup;
-import PaooGame.UI.HealthBar;
-import PaooGame.UI.PauseMenu;
-import PaooGame.UI.SaveDialog;
+import PaooGame.UI.*;
 
 import javax.sound.sampled.LineUnavailableException;
 import javax.sound.sampled.UnsupportedAudioFileException;
@@ -18,6 +15,8 @@ import java.awt.event.KeyEvent;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.List;
+
 
 public class PlayStateLvl3 extends State{
     private Camera camera;
@@ -37,6 +36,9 @@ public class PlayStateLvl3 extends State{
     private double damageEnemy = 1;
     private double damageHero = 1;
 
+    private CharacterDialogBox heroDialogBox;
+    private CharacterDialogBox enemyDialogBox;
+
     public PlayStateLvl3(RefLinks refLink) {
         super(refLink);
         setPaused(false);
@@ -51,6 +53,34 @@ public class PlayStateLvl3 extends State{
 
         healthHero = new HealthBar(hero, 30, 20, Assets.healthbar_hero);
         healthEnemy = new HealthBar(slayer, refLink.GetWidth() - 235, 20, Assets.healthbar_enemy);
+
+        java.util.List<String> level3Enemy = List.of(
+                "Te-ai descurcat mai bine decât am crezut…Ai supraviețuit paznicilor, ai navigat prin câmpul de asteroizi… chiar ai trecut și labirintul.",
+                "Dar aici se termină totul. Nu te întorci de unde-ai venit.",
+                "Tu nu ești erou. Ești doar o umbră a trecutului meu.",
+                "Dacă ai ști cine ești cu adevărat… poate n-ai mai ridica arma.",
+                "Încă mai poți pleca. Lasă trecutul să moară. Trăiește."
+        );
+
+        enemyDialogBox = new CharacterDialogBox(
+                level3Enemy,
+                refLink.GetWidth(), refLink.GetHeight(),
+                Assets.slayerIdle, // imaginea personajului care vorbeste
+                "Arkhon" // numele personajului
+        );
+
+        java.util.List<String> level3Hero = List.of(
+                "Nu am venit aici pentru glorie. Nici pentru răzbunare. Am venit pentru adevăr.",
+                "Știu acum cine sunt… și știu ce-ai făcut.",
+                "Asta nu e doar confruntarea noastră. E judecata ta. Pregătește-te."
+        );
+
+        heroDialogBox = new CharacterDialogBox(
+                level3Hero,
+                refLink.GetWidth(), refLink.GetHeight(),
+                Assets.heroStandingRight, // imaginea personajului care vorbeste
+                "Kael" // numele personajului
+        );
     }
 
     @Override
@@ -76,23 +106,17 @@ public class PlayStateLvl3 extends State{
             {
                 setPaused(true);
             }
-            if(!slayer.isAlive() && !slayer.isDying())
-            {
-                enemyDying=new FinalEnemyDeath(slayer.GetX(), slayer.GetY(), camera, Assets.slayerDying, slayer.GetWidth(), slayer.GetHeight());
-                setPaused(true);
-            }
+
             slayer.Update();
             for(int i=0; i<bullets.size(); i++){
                 Bullet bullet = bullets.get(i);
                 if(bullet.getShooter() == slayer && bullet.getBounds().intersects(hero.getBounds())) { // inamicul loveste eroul
                     bullet.setInactive();
-                    hero.takeDamage(damageHero);
-                    hero.takeHit();
+                    hero.takeDamage(damageHero); // eroul ia damage personalizat, in functie de powerup
                 }
                 if(bullet.getShooter() == hero && (bullet.getBounds().intersects(slayer.getBounds()) || bullet.GetY() <= (float) refLink.GetHeight() / 2)) {
                     bullet.setInactive();
-                    slayer.takeDamage(damageHero);
-                    slayer.takeHit();
+                    slayer.takeDamage(damageEnemy); // inamicul ia damage personalizat, in functie de powerup
                 }
                 if(!bullet.isActive())
                 {
@@ -109,8 +133,37 @@ public class PlayStateLvl3 extends State{
                 gameOverTime = System.currentTimeMillis();
             }
         }
+
+        if(slayer.GetHealth() <= 0 && !slayer.isDying())
+        {
+            enemyDying=new FinalEnemyDeath(slayer.GetX(), slayer.GetY(), camera, Assets.slayerDying, slayer.GetWidth(), slayer.GetHeight());
+            slayer.setDying(true);
+            return;
+        }
         if(enemyDying!=null)
             enemyDying.Update();
+
+
+
+        if (enemyDialogBox != null && enemyDialogBox.isActive()) {
+            enemyDialogBox.update();
+
+            if (refLink.GetKeyManager().space) {
+                enemyDialogBox.skipOrNext();
+                refLink.GetKeyManager().keys[KeyEvent.VK_SPACE] = false;
+            }
+            return; // nu continua cu gameplay-ul pana cand dialogul nu s-a terminat
+        }
+
+        if (heroDialogBox != null && heroDialogBox.isActive()) {
+            heroDialogBox.update();
+
+            if (refLink.GetKeyManager().space) {
+                heroDialogBox.skipOrNext();
+                refLink.GetKeyManager().keys[KeyEvent.VK_SPACE] = false;
+            }
+            return; // nu continua cu gameplay-ul pana cand dialogul nu s-a terminat
+        }
     }
 
     @Override
@@ -120,17 +173,33 @@ public class PlayStateLvl3 extends State{
         g.drawImage(Assets.dungeon, -(int)camera.getX(), -(int)camera.getY(), refLink.GetWidth(), refLink.GetHeight(), null);
         if(slayer.isAlive())
             slayer.Draw(g);
+
+        if(hero.isAlive())
+            hero.Draw(g);
+
+        if (enemyDialogBox != null && enemyDialogBox.isActive()) {
+            enemyDialogBox.draw(g);
+            setPaused(true);
+            return; // opreste desenarea gameplay-ului cat timp e activ dialogul
+        }
+        setPaused(false);
+        enemyDialogBox = null;
+
+
+        if (heroDialogBox != null && heroDialogBox.isActive()) {
+            heroDialogBox.draw(g);
+            setPaused(true);
+            return; // opreste desenarea gameplay-ului cat timp e activ dialogul
+        }
+        setPaused(false);
+        heroDialogBox = null;
         for(Bullet bullet : bullets){
             bullet.Draw(g);
         }
-        if((!hero.isAlive() && isPaused()) || (!slayer.isAlive() && isPaused())){
-            gameOverPopup.setActive(true);
-            gameOverPopup.Draw(g);
-        }
-        if(hero.isAlive())
-            hero.Draw(g);
+
         if(enemyDying!=null)
             enemyDying.Draw(g);
+
         // se deseneaza meniul de pauza
         pauseMenu.Draw(g);
 

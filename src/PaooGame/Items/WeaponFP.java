@@ -27,7 +27,7 @@ public class WeaponFP extends Character{
     private Character enemy = null;
 
     private double health = 10;
-    private int hitsTaken = 0;
+    //private int hitsTaken = 0;
 
     public WeaponFP(RefLinks refLink, float x, float y, Camera camera) {
         super(refLink, x,y, refLink.GetWidth()/2, refLink.GetHeight()/2);
@@ -103,11 +103,11 @@ public class WeaponFP extends Character{
 
     public void takeDamage(double amount) {
         health -= amount;
+        setHealth(health);
         hitsTaken++;
         if (health <= 0) {
-            // moare
             System.out.println("Hero died!");
-            // Poți activa gameOverPopup aici sau notifici PlayState
+            setAlive(false);
         }
     }
 

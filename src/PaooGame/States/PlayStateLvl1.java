@@ -9,10 +9,7 @@ import PaooGame.Items.*;
 import PaooGame.Maps.MapLvl1;
 import PaooGame.RefLinks;
 import PaooGame.Tiles.Tile;
-import PaooGame.UI.GameOverPopup;
-import PaooGame.UI.HealthHeart;
-import PaooGame.UI.PauseMenu;
-import PaooGame.UI.SaveDialog;
+import PaooGame.UI.*;
 
 import javax.sound.sampled.LineUnavailableException;
 import javax.sound.sampled.UnsupportedAudioFileException;
@@ -23,6 +20,7 @@ import java.awt.event.KeyEvent;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 
 /*! \class public class PlayStateLvl1 extends State
     \brief Implementeaza/controleaza jocul.
@@ -43,6 +41,8 @@ public class PlayStateLvl1 extends State
     private final long GAME_OVER_DELAY = 500; // delay in milisecunde (1000ms = 1 sec)
 
     private HealthHeart healthBar;
+    private DialogBox dialogBox;
+    private CharacterDialogBox characterDialogBox;
 
     /*! \fn public PlayStateLvl1(RefLinks refLink)
         \brief Constructorul de initializare al clasei
@@ -70,6 +70,30 @@ public class PlayStateLvl1 extends State
 
         gameOverPopup = new GameOverPopup(refLink);
         pauseMenu = new PauseMenu(refLink);
+
+        java.util.List<String> level1IntroCharacter = List.of(
+                "Ce se întâmplă?",
+                "De ce sunt urmărit?",
+                "Sunt cumva pe planeta Karnyx?",
+                "Hmm...văd o navă în depărtare.",
+                "Știu exact cine a facut asta, dar trebuie să ajung la navă mai întăi."
+        );
+
+        characterDialogBox = new CharacterDialogBox(
+                level1IntroCharacter,
+                refLink.GetWidth(), refLink.GetHeight(),
+                Assets.heroStandingRight, // imaginea personajului care vorbeste
+                "Kael" // numele personajului
+        );
+
+        java.util.List<String> level1Intro = List.of(
+                "Bine ai venit în Nivelul 1!",
+                "Ajută-l pe erou să ajungă la navă.",
+                "Folosește tastele WAD pentru a te mișca și tasta K pentru a împușca inamicii.",
+                "Dar ține minte: toate acțiunile tale vor avea consecințe! Alegerea e a ta...",
+                "Apasă SPACE pentru a continua..."
+        );
+        dialogBox = new DialogBox(level1Intro, refLink.GetWidth(), refLink.GetHeight());
 
         healthBar = new HealthHeart(hero, 3);
         setPaused(false);
@@ -140,8 +164,6 @@ public class PlayStateLvl1 extends State
                     bullets.remove(i);
                     i--;
                 }
-
-
             }
 
             for(EnemyRifle enemy : enemies_r){
@@ -184,8 +206,6 @@ public class PlayStateLvl1 extends State
                 }
             }
 
-
-
             // eroul cade in gol
             if (hero.GetY() > 1000) {
                 for (int i = 0; i < 8; i++)
@@ -195,6 +215,7 @@ public class PlayStateLvl1 extends State
             }
 
             camera.setPosition((int) hero.GetX() - 100, (int) hero.GetY(), mapLvl1.getWidth(), mapLvl1.getHeight());
+
         }
         // Update pentru explozii, se face si dupa ce jocul a intrat in modul de pauza
         for (int i = 0; i < explosions.size(); i++) {
@@ -203,6 +224,26 @@ public class PlayStateLvl1 extends State
                 explosions.remove(i);
                 i--;
             }
+        }
+
+        if (characterDialogBox != null && characterDialogBox.isActive()) {
+            characterDialogBox.update();
+
+            if (refLink.GetKeyManager().space) {
+                characterDialogBox.skipOrNext();
+                refLink.GetKeyManager().keys[KeyEvent.VK_SPACE] = false;
+            }
+            return; // nu continua cu gameplay-ul pana cand dialogul nu s-a terminat
+        }
+
+        if (dialogBox != null && dialogBox.isActive()) {
+            dialogBox.update();
+
+            if (refLink.GetKeyManager().space) {
+                dialogBox.skipOrNext();
+                refLink.GetKeyManager().keys[KeyEvent.VK_SPACE] = false;
+            }
+            return; // nu continua cu gameplay-ul pana cand dialogul nu s-a terminat
         }
     }
 
@@ -253,6 +294,22 @@ public class PlayStateLvl1 extends State
 
         // se deseneaza meniul de pauza
         pauseMenu.Draw(g);
+
+        if (characterDialogBox != null && characterDialogBox.isActive()) {
+            characterDialogBox.draw(g);
+            setPaused(true);
+            return; // opreste desenarea gameplay-ului cat timp e activ dialogul
+        }
+        setPaused(false);
+        characterDialogBox = null;
+
+        if (dialogBox != null && dialogBox.isActive()) {
+            dialogBox.draw(g);
+            setPaused(true);
+            return; // opreste desenarea gameplay-ului cat timp e activ dialogul
+        }
+        setPaused(false);
+        dialogBox = null;
     }
 
     public void addBullet(RifleShot bullet) {

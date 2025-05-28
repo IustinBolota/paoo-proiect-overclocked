@@ -32,9 +32,8 @@ public class FinalEnemy extends Character{
     private long shotCooldown = 400;     // Cooldown de 1000ms = 1s
     private boolean dying = false;
 
-
     private double health = 10;
-    private int hitsTaken = 0;
+    //private int hitsTaken = 0;
 
     public FinalEnemy(RefLinks refLink, float x, float y, Camera camera, Character hero) {
         super(refLink, x, y, (int) (refLink.GetWidth()/2.5), (int) (refLink.GetHeight()/2.5));
@@ -44,8 +43,8 @@ public class FinalEnemy extends Character{
         this.xEnd = refLink.GetWidth() - width;
         this.speed = 1.0f;
         this.hero=hero;
-        this.maxHits=20;
-        this.life=maxHits;
+        //this.maxHits=20;
+        //this.life=maxHits;
 
         ///Stabilieste pozitia relativa si dimensiunea dreptunghiului de coliziune, starea implicita(normala)
         normalBounds.x = this.width/4;
@@ -58,6 +57,7 @@ public class FinalEnemy extends Character{
         attackBounds.y = 10;
         attackBounds.width = 38;
         attackBounds.height = 38;
+
     }
 
     @Override
@@ -97,11 +97,11 @@ public class FinalEnemy extends Character{
 
     public void takeDamage(double amount) {
         health -= amount;
+        setHealth(health);
         hitsTaken++;
         if (health <= 0) {
-            // moare
             System.out.println("Enemy died!");
-            // Poți activa gameOverPopup aici sau notifici PlayState
+            setAlive(false);
         }
     }
 
@@ -125,6 +125,8 @@ public class FinalEnemy extends Character{
     }
 
     public boolean canShootNow() {
+        if (isDying())
+            return false;
         long currentTime = System.currentTimeMillis();
         if (currentTime - lastShotTime >= shotCooldown) {
             lastShotTime = currentTime;

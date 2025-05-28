@@ -19,6 +19,7 @@ public class KeyManager implements KeyListener
     public boolean right;   /*!< Flag pentru tasta "dreapta" apasata.*/
     public boolean k;       /*!< Flag pentru tasta "K" apasata.*/
     public boolean esc;       /*!< Flag pentru tasta "Esc" apasata.*/
+    public boolean space;       /*!< Flag pentru tasta "Space" apasata.*/
 
     /*! \fn public KeyManager()
         \brief Constructorul clasei.
@@ -38,6 +39,7 @@ public class KeyManager implements KeyListener
         right = keys[KeyEvent.VK_D];
         k = keys[KeyEvent.VK_K];
         esc = keys[KeyEvent.VK_ESCAPE];
+        space = keys[KeyEvent.VK_SPACE];
     }
 
     /*! \fn public void keyPressed(KeyEvent e)

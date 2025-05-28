@@ -5,6 +5,8 @@ import PaooGame.Graphics.Assets;
 import PaooGame.RefLinks;
 import PaooGame.UI.LoadDialog;
 
+import javax.sound.sampled.LineUnavailableException;
+import javax.sound.sampled.UnsupportedAudioFileException;
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionEvent;
