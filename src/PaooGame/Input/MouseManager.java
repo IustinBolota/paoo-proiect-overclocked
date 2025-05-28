@@ -37,19 +37,23 @@ public class MouseManager implements MouseListener, MouseMotionListener {
                 ((PlayStateLvl1)State.GetState()).onMouseClick(mousePosition.x, mousePosition.y);
             } catch (IOException ex) {
                 throw new RuntimeException(ex);
+            } catch (UnsupportedAudioFileException ex) {
+                throw new RuntimeException(ex);
+            } catch (LineUnavailableException ex) {
+                throw new RuntimeException(ex);
             }
         }
         if (State.GetState() instanceof PlayStateLvl2) {
             try {
                 ((PlayStateLvl2)State.GetState()).onMouseClick(mousePosition.x, mousePosition.y);
-            } catch (IOException ex) {
+            } catch (IOException | UnsupportedAudioFileException | LineUnavailableException ex) {
                 throw new RuntimeException(ex);
             }
         }
         if (State.GetState() instanceof PlayStateLvl3) {
             try {
                 ((PlayStateLvl3)State.GetState()).onMouseClick(mousePosition.x, mousePosition.y);
-            } catch (IOException ex) {
+            } catch (IOException | UnsupportedAudioFileException | LineUnavailableException ex) {
                 throw new RuntimeException(ex);
             }
         }

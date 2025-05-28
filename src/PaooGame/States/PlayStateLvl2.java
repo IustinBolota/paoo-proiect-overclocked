@@ -30,7 +30,7 @@ public class PlayStateLvl2 extends State{
     private long spawnCooldownAsteroids = 1000; // în milisecunde
     private long lastSpawnTimeEnemies = 0;
     private long spawnCooldownEnemies = 2000; // în milisecunde
-    private long gameTime = 30000;
+    private long gameTime = 120000;
     private long startTime;
 
     private HealthHeart healthBar;
@@ -400,7 +400,7 @@ public class PlayStateLvl2 extends State{
         enemies.add(enemy);
     }
 
-    public void onMouseClick(int x, int y) throws IOException {
+    public void onMouseClick(int x, int y) throws IOException, UnsupportedAudioFileException, LineUnavailableException {
         if (gameOverPopup.isActive()) {
             GameOverPopup.ButtonType type = gameOverPopup.checkClick(x, y);
             switch (type) {

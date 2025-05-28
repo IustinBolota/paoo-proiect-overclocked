@@ -5,14 +5,14 @@ import PaooGame.Graphics.Assets;
 import PaooGame.RefLinks;
 import PaooGame.UI.LoadDialog;
 
-import javax.sound.sampled.LineUnavailableException;
-import javax.sound.sampled.UnsupportedAudioFileException;
+import javax.sound.sampled.*;
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.image.BufferedImage;
+import java.io.File;
 import java.io.IOException;
 
 
@@ -26,9 +26,14 @@ public class MenuState extends State {
     private JLayeredPane layeredPane;
     private JPanel buttonPanel;
     private JLabel titleLabel1, titleLabel2;
+    private AudioInputStream audio_stream = AudioSystem.getAudioInputStream(new File("res/sounds/Saturn.wav"));
+    private Clip music = AudioSystem.getClip();
 
-    public MenuState(RefLinks refLink) {
+
+    public MenuState(RefLinks refLink) throws UnsupportedAudioFileException, IOException, LineUnavailableException {
         super(refLink);
+        music.open(audio_stream);
+        music.start();
     }
 
     @Override
@@ -240,7 +245,7 @@ public class MenuState extends State {
                 // Creează noul PlayState cu datele încărcate
                 PlayStateLvl3 newState = new PlayStateLvl3(refLink);
                 newState.loadHeroState(saved.heroX, saved.heroY, saved.hitsTaken);
-                //newState.setScore(saved.score);
+                newState.setScore(saved.score);
                 // Setează noua stare
                 State.SetState(newState);
             }

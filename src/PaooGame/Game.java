@@ -115,7 +115,7 @@ public class Game implements Runnable
         Sunt construite elementele grafice (assets): dale, player, elemente active si pasive.
 
      */
-    private void InitGame() throws IOException {
+    private void InitGame() throws IOException, UnsupportedAudioFileException, LineUnavailableException {
         wnd = new GameWindow("The Forgotten Orbit", 800, 600);
         System.out.println("Wnd width:"+wnd.GetWndWidth()+"\nWnd height:"+wnd.GetWndHeight());
         /// Este construita fereastra grafica.
@@ -173,7 +173,7 @@ public class Game implements Runnable
         /// Initializeaza obiectul game
         try {
             InitGame();
-        } catch (IOException e) {
+        } catch (IOException | UnsupportedAudioFileException | LineUnavailableException e) {
             throw new RuntimeException(e);
         }
         long oldTime = System.nanoTime();   /*!< Retine timpul in nanosecunde aferent frame-ului anterior.*/

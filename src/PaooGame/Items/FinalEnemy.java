@@ -39,12 +39,12 @@ public class FinalEnemy extends Character{
         super(refLink, x, y, (int) (refLink.GetWidth()/2.5), (int) (refLink.GetHeight()/2.5));
         this.camera = camera;
         this.image = Assets.slayerIdle;
-        this.xStart = x - (float) refLink.GetWidth() /2;
+        this.xStart = 100;
         this.xEnd = refLink.GetWidth() - width;
         this.speed = 1.0f;
         this.hero=hero;
-        //this.maxHits=20;
-        //this.life=maxHits;
+        this.maxHits=27;
+        this.life=maxHits;
 
         ///Stabilieste pozitia relativa si dimensiunea dreptunghiului de coliziune, starea implicita(normala)
         normalBounds.x = this.width/4;

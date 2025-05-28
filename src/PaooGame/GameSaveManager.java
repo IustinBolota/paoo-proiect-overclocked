@@ -146,6 +146,62 @@ public class GameSaveManager {
         }
     }
 
+    public void saveSlayer(String saveName, int level, FinalEnemy enemy){
+        String deleteSQL = "DELETE FROM enemies WHERE save_name = ? AND level = ? AND type = ?";
+        String insertSQL = "INSERT INTO enemies(save_name, level, x, y, hitsTaken, type) VALUES(?, ?, ?, ?, ?, ?)";
+
+        try (Connection conn = DriverManager.getConnection(DB_URL);
+             PreparedStatement deleteStmt = conn.prepareStatement(deleteSQL);
+             PreparedStatement insertStmt = conn.prepareStatement(insertSQL)) {
+
+            deleteStmt.setString(1, saveName);
+            deleteStmt.setInt(2, level);
+            deleteStmt.setString(3,"FinalEnemy");
+            deleteStmt.executeUpdate();
+            insertStmt.setString(1, saveName);
+            insertStmt.setInt(2, level);
+            insertStmt.setFloat(3, enemy.GetX());
+            insertStmt.setFloat(4, enemy.GetY());
+            insertStmt.setInt(5, enemy.getHitsTaken());
+            insertStmt.setString(6, enemy.getType()); // sau alt tip, în funcție de clasă
+            insertStmt.addBatch();
+            insertStmt.executeBatch();
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
+
+    public FinalEnemy loadSlayer(String saveName, int level, RefLinks refLink, Camera camera, Character hero){
+        String sql = "SELECT * FROM enemies WHERE save_name = ? AND level = ?";
+        try (Connection conn = DriverManager.getConnection(DB_URL);
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setString(1, saveName);
+            pstmt.setInt(2, level);
+            ResultSet rs = pstmt.executeQuery();
+
+            while (rs.next()) {
+                float x = rs.getFloat("x");
+                float y = rs.getFloat("y");
+                float xStart = rs.getFloat("xStart");
+                int hits = rs.getInt("hitsTaken");
+                String type = rs.getString("type");
+
+                // Adaptează pentru alți inamici în funcție de tip și nivel
+                if ("FinalEnemy".equals(type) && level == 3) {
+                    FinalEnemy enemy =  new FinalEnemy(refLink, x, y, camera, hero);
+                    enemy.setHitsTaken(hits);
+                    System.out.println("Loading enemies for save: " + saveName + ", level: " + level);
+                    System.out.println("Found enemy type: " + type + " at (" + x + ", " + y + ")");
+                    return enemy;
+                }
+            }
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return null;
+    }
+
     public ArrayList<EnemyRifle> loadEnemies(String saveName, int level, RefLinks refLink, Camera camera, Character hero) {
         ArrayList<EnemyRifle> enemies = new ArrayList<>();
         String sql = "SELECT * FROM enemies WHERE save_name = ? AND level = ?";

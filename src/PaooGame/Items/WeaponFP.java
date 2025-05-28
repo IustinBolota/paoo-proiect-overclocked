@@ -27,14 +27,14 @@ public class WeaponFP extends Character{
     private Character enemy = null;
 
     private double health = 10;
-    //private int hitsTaken = 0;
+    private int hitsTaken = 0;
 
     public WeaponFP(RefLinks refLink, float x, float y, Camera camera) {
         super(refLink, x,y, refLink.GetWidth()/2, refLink.GetHeight()/2);
         this.camera = camera;
         ///Seteaza imaginea de start a eroului
         image = Assets.weaponIdle;
-        this.maxHits = 50;
+        this.maxHits = 27;
         this.life=maxHits;
         normalBounds.x = this.width/4;
         normalBounds.y = this.height / 6 * 5;

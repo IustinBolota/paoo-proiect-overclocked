@@ -10,6 +10,7 @@ import PaooGame.UI.*;
 
 import javax.sound.sampled.LineUnavailableException;
 import javax.sound.sampled.UnsupportedAudioFileException;
+import javax.swing.*;
 import java.awt.*;
 import java.awt.event.KeyEvent;
 import java.awt.image.BufferedImage;
@@ -45,7 +46,10 @@ public class PlayStateLvl3 extends State{
         setPaused(false);
         camera = new Camera(0, 0, refLink.GetWidth(), refLink.GetHeight(), 1);
         hero = new WeaponFP(refLink, (float) refLink.GetWidth() /2, (float) refLink.GetHeight() / 2, camera);
-        slayer = new FinalEnemy(refLink, (float) refLink.GetWidth() /2.5f, (float) refLink.GetHeight() / 2.5f, camera, hero);
+        GameSaveManager gsm = new GameSaveManager();
+        slayer = gsm.loadSlayer(refLink.getSaveName(), 3, refLink, camera, hero);
+        if(slayer == null)
+            slayer = new FinalEnemy(refLink, (float) refLink.GetWidth() /2.5f, (float) refLink.GetHeight() / 2.5f, camera, hero);
         hero.setEnemy(slayer);
         bullets = new ArrayList<Bullet>();
 
@@ -107,12 +111,12 @@ public class PlayStateLvl3 extends State{
             {
                 setPaused(true);
             }
-            if(!slayer.isAlive() && !slayer.isDying())
-            {
-                enemyDying=new FinalEnemyDeath(slayer.GetX(), slayer.GetY(), camera, Assets.slayerDying, slayer.GetWidth(), slayer.GetHeight());
-                score+=40;
-                setPaused(true);
-            }
+//            if(slayer.getHealth()<=0 && !slayer.isDying())
+//            {
+//                enemyDying=new FinalEnemyDeath(slayer.GetX(), slayer.GetY(), camera, Assets.slayerDying, slayer.GetWidth(), slayer.GetHeight());
+//                score+=40;
+//                setPaused(true);
+//            }
             slayer.Update();
             for(int i=0; i<bullets.size(); i++){
                 Bullet bullet = bullets.get(i);
@@ -143,16 +147,17 @@ public class PlayStateLvl3 extends State{
                 gameOverTime = System.currentTimeMillis();
             }
         }
+        if(enemyDying!=null)
+        {
+            enemyDying.Update();
+        }
 
         if(slayer.GetHealth() <= 0 && !slayer.isDying())
         {
             enemyDying=new FinalEnemyDeath(slayer.GetX(), slayer.GetY(), camera, Assets.slayerDying, slayer.GetWidth(), slayer.GetHeight());
             slayer.setDying(true);
+            score+=40;
             return;
-        }
-        if(enemyDying!=null)
-        {
-            enemyDying.Update();
         }
 
 
@@ -166,6 +171,9 @@ public class PlayStateLvl3 extends State{
             }
             return; // nu continua cu gameplay-ul pana cand dialogul nu s-a terminat
         }
+        else{
+            setPaused(false);
+        }
 
         if (heroDialogBox != null && heroDialogBox.isActive()) {
             heroDialogBox.update();
@@ -175,6 +183,8 @@ public class PlayStateLvl3 extends State{
                 refLink.GetKeyManager().keys[KeyEvent.VK_SPACE] = false;
             }
             return; // nu continua cu gameplay-ul pana cand dialogul nu s-a terminat
+        }else{
+            setPaused(false);
         }
     }
 
@@ -185,7 +195,8 @@ public class PlayStateLvl3 extends State{
         g.drawImage(Assets.dungeon, -(int)camera.getX(), -(int)camera.getY(), refLink.GetWidth(), refLink.GetHeight(), null);
         if(slayer.isAlive())
             slayer.Draw(g);
-
+        if(enemyDying!=null)
+            enemyDying.Draw(g);
         if(hero.isAlive())
             hero.Draw(g);
 
@@ -212,8 +223,6 @@ public class PlayStateLvl3 extends State{
             gameOverPopup.setActive(true);
             gameOverPopup.Draw(g);
         }
-        if(enemyDying!=null)
-            enemyDying.Draw(g);
         // se deseneaza meniul de pauza
         pauseMenu.Draw(g);
 
@@ -253,7 +262,7 @@ public class PlayStateLvl3 extends State{
         bullets.add(bullet);
     }
 
-    public void onMouseClick(int x, int y) throws IOException {
+    public void onMouseClick(int x, int y) throws IOException, UnsupportedAudioFileException, LineUnavailableException {
         if (gameOverPopup.isActive()) {
             GameOverPopup.ButtonType type = gameOverPopup.checkClick(x, y);
             switch (type) {
@@ -278,9 +287,12 @@ public class PlayStateLvl3 extends State{
             case RESTART:
                 State.SetState(new PlayStateLvl3(refLink));
                 break;
-            case SAVE :String saveName = SaveDialog.promptForSaveName();
+            case SAVE :String saveName = refLink.getSaveName();
                 if (saveName != null && !saveName.trim().isEmpty()) {
-                    new GameSaveManager().saveGame(saveName, 3, hero.GetX(), hero.GetY(), hero.getHitsTaken(), 0);
+                    GameSaveManager gsm = new GameSaveManager();
+                    gsm.saveGame(saveName, 3, hero.GetX(), hero.GetY(), hero.getHitsTaken(), score);
+                    gsm.saveSlayer(saveName, 3, slayer);
+                    JOptionPane.showMessageDialog(null, "Joc salvat cu succes!", "Salvare", JOptionPane.INFORMATION_MESSAGE);
                 }
                 break;
         }

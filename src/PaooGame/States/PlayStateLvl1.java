@@ -337,7 +337,7 @@ public class PlayStateLvl1 extends State
         bullets.add(bullet);
     }
 
-    public void onMouseClick(int x, int y) throws IOException {
+    public void onMouseClick(int x, int y) throws IOException, UnsupportedAudioFileException, LineUnavailableException {
         if (gameOverPopup.isActive()) {
             GameOverPopup.ButtonType type = gameOverPopup.checkClick(x, y);
             switch (type) {
