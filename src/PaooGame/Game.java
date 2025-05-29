@@ -157,8 +157,6 @@ public class Game implements Runnable
         ///Definirea starilor programului
         menuState       = new MenuState(refLink);
         playState       = new PlayStateLvl1(refLink);
-        settingsState   = new SettingsState(refLink);
-        aboutState      = new AboutState(refLink);
         ///Seteaza starea implicita cu care va fi lansat programul in executie
         State.SetState(menuState);
     }

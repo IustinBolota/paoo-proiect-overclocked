@@ -91,7 +91,7 @@ public class MapLvlInterm {
             startY = ((rows / 3) + rand.nextInt(rows / 3)) | 1;
         } while (startX >= columns - 1 || startY >= rows - 1);
         /// doar pt testare trecere de la niv intermediar la niv 3
-        //tileMap[startY + 1][startX] = 7;
+        tileMap[startY + 1][startX] = 7;
 
         // DFS pentru generare labirint
         boolean[][] visited = new boolean[rows][columns];
