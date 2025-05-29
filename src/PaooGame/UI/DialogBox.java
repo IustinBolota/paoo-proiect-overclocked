@@ -16,6 +16,7 @@ public class DialogBox {
     private final long CHAR_DELAY = 30; // ms per character
 
     private boolean fullLineShown;
+    private boolean finished=false;
 
     public DialogBox(List<String> messages, int screenWidth, int screenHeight) {
         this.messages = messages;
@@ -78,6 +79,7 @@ public class DialogBox {
                 lastCharTime = System.currentTimeMillis();
             } else {
                 active = false;
+                finished=true;
             }
         }
     }
@@ -109,4 +111,6 @@ public class DialogBox {
     protected int getHeight() {
         return height;
     }
+
+    public boolean isFinished(){return finished;}
 }

@@ -161,7 +161,7 @@ public class EnemyRifle extends Character
     /*! \fn public void updateHeroPosition(float heroX, float heroY)
         \brief Actualizeaza pozitia eroului
 
-        \brief heroX Noua pozitie a eroului pe axa X
+        \brief heroX Noua pozite a eroului pe axa X
         \brief heroY Noua pozitie a eroului pe axa Y
      */
     public void updateHeroPosition(float heroX, float heroY) {

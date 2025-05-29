@@ -38,12 +38,13 @@ public class PlayStateLvl1 extends State
     private PauseMenu pauseMenu;
 
     private long gameOverTime = 0;
-    private final long GAME_OVER_DELAY = 500; // delay in milisecunde (1000ms = 1 sec)
+    private final long GAME_OVER_DELAY = 500; // delay în milisecunde pentru afișarea Game Over
 
-    private HealthHeart healthBar;
-    private int score;
-    private DialogBox dialogBox;
-    private CharacterDialogBox characterDialogBox;
+    private HealthHeart healthBar; // Bara de viață reprezentată grafic
+    private int score; // Scorul curent
+    private DialogBox dialogBox; // Dialog narativ introductiv
+    private CharacterDialogBox characterDialogBox; // Dialog cu portretul personajului
+
 
     /*! \fn public PlayStateLvl1(RefLinks refLink)
         \brief Constructorul de initializare al clasei

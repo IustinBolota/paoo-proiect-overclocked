@@ -263,11 +263,11 @@ public class PlayStateLvlInterm extends State {
     }
 
     public boolean isPowerup1Collected() {
-        return true;
+        return powerup1Collected;
     }
 
     public boolean isPowerup2Collected() {
-        return true;
+        return powerup2Collected;
     }
 
     public void setScore(int value){
